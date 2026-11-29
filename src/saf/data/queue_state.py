@@ -76,6 +76,25 @@ def size_bucket(size: int) -> int:
     return bisect_right(_EDGES, size) - 1
 
 
+def best_quote_stream(stream: str, price: int, best_bid: int, best_ask: int) -> str | None:
+    """Map a classified event to its best-quote stream, or None if it is deeper in the book.
+
+    Prices are compared with the pre-group quote. Additions at the same-side best
+    are joins; additions inside the spread are improvements. Executions and
+    cancellations count only at the same-side best price.
+    """
+    bid = stream.startswith("bid")
+    kind = stream.split("_", 1)[1]
+    best = best_bid if bid else best_ask
+    if kind == "add":
+        if price == best:
+            return "bid_join" if bid else "ask_join"
+        if (price > best_bid) if bid else (price < best_ask):
+            return "bid_improve" if bid else "ask_improve"
+        return None
+    return stream if price == best else None
+
+
 def state_key(quote: dict[str, int] | None) -> tuple[int, int, int] | None:
     """(spread group, bid bucket, ask bucket), or None outside the observation mask."""
     if not valid_quote(quote):
@@ -158,20 +177,8 @@ class QueueStateAccumulator:
             ets = int(ev.record.ts_recv)
             if not self.start_ns <= ets < self.end_ns:
                 continue
-            price = int(ev.record.price)
-            bid = ev.stream.startswith("bid")
-            kind = ev.stream.split("_", 1)[1]
-            best = bb if bid else ba
-            if kind == "add":
-                if price == best:
-                    name = "bid_join" if bid else "ask_join"
-                elif (price > bb) if bid else (price < ba):
-                    name = "bid_improve" if bid else "ask_improve"
-                else:
-                    continue
-            elif price == best:
-                name = ev.stream
-            else:
+            name = best_quote_stream(ev.stream, int(ev.record.price), bb, ba)
+            if name is None:
                 continue
             if key is None:
                 key = state_key(before)

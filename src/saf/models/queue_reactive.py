@@ -1,6 +1,6 @@
 """Queue-reactive arrival rates: lambda(state, stream) = count / state exposure seconds.
 
-Inputs are the per-day arrays written by ``scripts/extract_queue_reactive.py``
+Inputs are the per-day arrays written by ``scripts/process_days.py``
 (see ``saf.data.queue_state``): exposure_ns[bins, spread, bid, ask] and
 counts[bins, spread, bid, ask, stream] on a fine share grid.
 

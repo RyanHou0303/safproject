@@ -1,18 +1,26 @@
 #!/usr/bin/env python3
-"""Replay instrument-days and write queue-reactive state exposure and counts.
+"""Replay instrument-days once and write the model inputs that need the replay.
 
-One replay pass per day feeds both ``analyze_steps`` (the Poisson pipeline's
-quality checks and observation mask) and ``QueueStateAccumulator``. The day
-fails unless total state exposure equals the pipeline's valid exposure.
+One pass per day feeds three consumers:
+  * ``analyze_steps``          the Poisson pipeline's quality checks, observation
+                               mask, and all-level counts;
+  * ``QueueStateAccumulator``  queue-reactive state exposure and best-quote counts;
+  * ``EventLogger``            event-level log for Hawkes fitting.
+
+A day fails unless the three agree: state exposure and logged valid intervals
+equal the pipeline's valid exposure, logged six-stream counts equal the
+pipeline's counts, and logged best-quote counts equal the queue-reactive counts.
 
 Outputs, per day, under <out-root>/<SYMBOL>_<date>/:
   queue_reactive.npz   exposure_ns[bins, spread, bid, ask], counts[..., stream],
                        size_sum, event_count, size_edges, streams, spread_labels
-  qr_summary.json      window, totals, and the exposure cross-check
+  events.parquet       one row per eligible event (see saf.data.event_log)
+  events_meta.json     column/stream codes, window, valid intervals, totals
+  process_summary.json window, totals, and the cross-checks
 
 Run from the repository root:
-    .venv/bin/python scripts/extract_queue_reactive.py --symbol SPY --all --jobs 4
-    .venv/bin/python scripts/extract_queue_reactive.py --symbol SPY 2026-10-27 2026-10-28
+    .venv/bin/python scripts/process_days.py --symbol SPY --all --jobs 6
+    .venv/bin/python scripts/process_days.py --symbol SPY 2026-10-27 2026-10-28
 """
 
 from __future__ import annotations
@@ -37,6 +45,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from replay_poisson_day import analyze_steps, resolve_session  # noqa: E402
 from saf.config import load_config  # noqa: E402
 from saf.data.binning import _to_ns  # noqa: E402
+from saf.data.event_log import EventLogger  # noqa: E402
 from saf.data.ingest import iter_mbo  # noqa: E402
 from saf.data.queue_state import QR_STREAMS, QueueStateAccumulator  # noqa: E402
 from saf.data.replay import replay_records  # noqa: E402
@@ -54,16 +63,30 @@ def run_day(symbol: str, date: str, sessions: Path, out_root: Path, bin_minutes:
 
     t0 = monotonic()
     acc = QueueStateAccumulator(_to_ns(start), _to_ns(end), bin_seconds=bin_minutes * 60)
+    tmp = out / "events.parquet.partial"
+    log = EventLogger(tmp, _to_ns(start), _to_ns(end))
     with closing(iter_mbo(path)) as records, closing(replay_records(records)) as steps:
-        result = analyze_steps(acc.tap(steps), start=start, end=end, bin_minutes=bin_minutes)
+        result = analyze_steps(log.tap(acc.tap(steps)), start=start, end=end, bin_minutes=bin_minutes)
     acc.finish()
+    log.finish()
+
+    def check(ok, what):
+        if not ok:
+            tmp.unlink(missing_ok=True)
+            raise ValueError(f"{symbol} {date}: {what}")
 
     state_seconds = acc.exposure_ns.sum() / 1e9
     pipeline_seconds = result.summary["valid_exposure_seconds"]
-    if abs(state_seconds - pipeline_seconds) > 1e-6:
-        raise ValueError(f"{symbol} {date}: state exposure {state_seconds} s != pipeline {pipeline_seconds} s")
+    meta = log.meta()
+    check(abs(state_seconds - pipeline_seconds) < 1e-6, f"state exposure {state_seconds} s != pipeline {pipeline_seconds} s")
+    check(abs(meta["valid_seconds"] - pipeline_seconds) < 1e-6, f"logged valid {meta['valid_seconds']} s != pipeline {pipeline_seconds} s")
+    check(meta["stream_counts"] == result.summary["counts"], "logged six-stream counts != pipeline counts")
+    check(list(meta["qr_stream_counts"].values()) == acc.event_count.tolist(), "logged best-quote counts != queue-reactive counts")
 
     np.savez_compressed(out / "queue_reactive.npz", **acc.arrays())
+    tmp.replace(out / "events.parquet")
+    meta.update(symbol=symbol, trading_date=date)
+    (out / "events_meta.json").write_text(json.dumps(meta, indent=1) + "\n")
     summary = dict(
         symbol=symbol, trading_date=date, input_file=str(path),
         analysis_start=start.isoformat(), analysis_end=end.isoformat(), bin_minutes=bin_minutes,
@@ -71,11 +94,13 @@ def run_day(symbol: str, date: str, sessions: Path, out_root: Path, bin_minutes:
         counts_at_best=dict(zip(QR_STREAMS, map(int, acc.event_count))),
         avg_event_shares=dict(zip(QR_STREAMS, (acc.size_sum / np.maximum(acc.event_count, 1)).round(2).tolist())),
         pipeline_counts_all_levels=result.summary["counts"],
+        event_rows=meta["rows"], event_groups=meta["groups"],
+        events_parquet_mb=(out / "events.parquet").stat().st_size / 1e6,
         elapsed_seconds=monotonic() - t0,
     )
-    (out / "qr_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    (out / "process_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     return f"{symbol} {date}: {summary['elapsed_seconds']:.0f}s, exposure {state_seconds:,.0f}s, " \
-           f"best-quote arrivals {int(acc.event_count.sum()):,}"
+           f"events {meta['rows']:,} ({summary['events_parquet_mb']:.0f} MB), best-quote {int(acc.event_count.sum()):,}"
 
 
 def main() -> None:
@@ -97,7 +122,7 @@ def main() -> None:
     if not dates:
         p.error("Give dates or --all.")
     if args.skip_existing:
-        dates = [d for d in dates if not (args.out_root / f"{args.symbol}_{d}" / "queue_reactive.npz").exists()]
+        dates = [d for d in dates if not (args.out_root / f"{args.symbol}_{d}" / "process_summary.json").exists()]
     # Largest files first so the long days do not finish last.
     raw = ROOT / "data/raw/XNAS.ITCH" / args.symbol
     dates.sort(key=lambda d: -(raw / f"xnas-itch-{d.replace('-', '')}.mbo.dbn.zst").stat().st_size)
