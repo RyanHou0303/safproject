@@ -1,0 +1,18 @@
+# Quarto project for the SAF research project (separate from the hw project in ../).
+project:
+  type: default
+  render:
+    - "reports/*.qmd"
+
+execute:
+  freeze: auto
+
+format:
+  html:
+    html-math-method: mathjax
+    embed-resources: true
+    include-in-header:
+      - reports/_macros-mathjax.html
+  pdf:
+    include-in-header:
+      - reports/_macros.tex

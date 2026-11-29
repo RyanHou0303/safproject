@@ -1,0 +1,59 @@
+<!--
+  Shared math macros -- HTML output (MathJax).
+  Pulled in by ../_metadata.yml -> format.html.include-in-header
+  (with html-math-method: mathjax). Loaded in <head> before MathJax,
+  so window.MathJax.tex.macros is picked up.
+  Keep in sync with _macros.tex (PDF/LaTeX copy).
+-->
+<script>
+  window.MathJax = {
+    tex: {
+      macros: {
+        // number sets
+        R: "\\mathbb{R}",
+        N: "\\mathbb{N}",
+        Z: "\\mathbb{Z}",
+        C: "\\mathbb{C}",
+        // probability
+        E: "\\mathbb{E}",
+        Prob: "\\mathbb{P}",
+        Normal: "\\mathcal{N}",
+        ind: "\\mathbf{1}",
+        iid: "\\overset{\\text{i.i.d.}}{\\sim}",
+        indep: "\\perp\\!\\!\\!\\perp",
+        Var: "\\operatorname{Var}",
+        Cov: "\\operatorname{Cov}",
+        Corr: "\\operatorname{Corr}",
+        Bias: "\\operatorname{Bias}",
+        MSE: "\\operatorname{MSE}",
+        plim: "\\operatorname*{plim}",
+        // optimization
+        argmin: "\\operatorname*{arg\\,min}",
+        argmax: "\\operatorname*{arg\\,max}",
+        esssup: "\\operatorname*{ess\\,sup}",
+        essinf: "\\operatorname*{ess\\,inf}",
+        // linear algebra
+        tr: "\\operatorname{tr}",
+        diag: "\\operatorname{diag}",
+        rank: "\\operatorname{rank}",
+        sgn: "\\operatorname{sgn}",
+        T: "^{\\mathsf{T}}",
+        inv: "^{-1}",
+        vecop: "\\operatorname{vec}",
+        // delimiters
+        abs:   ["\\left\\lvert #1 \\right\\rvert", 1],
+        norm:  ["\\left\\lVert #1 \\right\\rVert", 1],
+        set:   ["\\left\\{ #1 \\right\\}", 1],
+        ceil:  ["\\left\\lceil #1 \\right\\rceil", 1],
+        floor: ["\\left\\lfloor #1 \\right\\rfloor", 1],
+        inner: ["\\left\\langle #1,\\, #2 \\right\\rangle", 2],
+        // misc
+        eps: "\\varepsilon",
+        dif: "\\,\\mathrm{d}",
+        deriv:  ["\\frac{\\,\\mathrm{d} #1}{\\,\\mathrm{d} #2}", 2],
+        pderiv: ["\\frac{\\partial #1}{\\partial #2}", 2],
+        hSig: "\\widehat{\\Sigma}"
+      }
+    }
+  };
+</script>

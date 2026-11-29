@@ -11,3 +11,7 @@ __pycache__/
 /artifacts/
 *.dbn
 *.dbn.zst
+
+/.quarto/
+**/*.quarto_ipynb
+/logs/
