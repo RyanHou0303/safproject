@@ -1,0 +1,46 @@
+{
+  "scope": "Raw-file classification audit for same six-hour ts_recv window; no order-book replay. Pipeline reports no excluded arrivals and full quote-mask coverage.",
+  "counts_by_origin": {
+    "bid_cancel_replacement": 541965,
+    "bid_add_replacement": 541965,
+    "bid_cancel_ordinary": 1356406,
+    "ask_add_ordinary": 1390101,
+    "bid_add_ordinary": 1373030,
+    "ask_cancel_ordinary": 1373272,
+    "ask_cancel_replacement": 525465,
+    "ask_add_replacement": 525465,
+    "bid_execution_ordinary": 23210,
+    "ask_execution_ordinary": 22384
+  },
+  "shares_by_origin": {
+    "bid_cancel_replacement": 34365485,
+    "bid_add_replacement": 34368544,
+    "bid_cancel_ordinary": 125793830,
+    "ask_add_ordinary": 131478442,
+    "bid_add_ordinary": 126883161,
+    "ask_cancel_ordinary": 130218374,
+    "ask_cancel_replacement": 33679708,
+    "ask_add_replacement": 33680715,
+    "bid_execution_ordinary": 1089529,
+    "ask_execution_ordinary": 1253730
+  },
+  "raw_counts": {
+    "C_B": 1921581,
+    "A_B": 1914995,
+    "A_A": 1915566,
+    "C_A": 1921121,
+    "T_A": 23210,
+    "F_B": 23210,
+    "T_B": 22384,
+    "F_A": 22384,
+    "T_N": 6111
+  },
+  "matches_pipeline_counts": {
+    "bid_add": true,
+    "ask_add": true,
+    "bid_execution": true,
+    "ask_execution": true,
+    "bid_cancel": true,
+    "ask_cancel": true
+  }
+}

@@ -1,0 +1,698 @@
+[
+  {
+    "time_bin": "09:45:00-10:00:00",
+    "counts": {
+      "bid_add": 208807,
+      "ask_add": 223816,
+      "bid_execution": 1835,
+      "ask_execution": 1425,
+      "bid_cancel": 207457,
+      "ask_cancel": 222821
+    },
+    "exposure_seconds": 900.0,
+    "rates_per_second": {
+      "bid_add": 232.0077777777778,
+      "ask_add": 248.68444444444444,
+      "bid_execution": 2.0388888888888888,
+      "ask_execution": 1.5833333333333333,
+      "bid_cancel": 230.5077777777778,
+      "ask_cancel": 247.57888888888888
+    },
+    "full_observed_seconds": 900,
+    "fano_1s_counts": {
+      "bid_add": 56.07549026344604,
+      "ask_add": 57.507987472468116,
+      "bid_execution": 5.254688073033042,
+      "ask_execution": 6.008606053509761,
+      "bid_cancel": 54.0726469159136,
+      "ask_cancel": 55.88268957181415
+    }
+  },
+  {
+    "time_bin": "10:00:00-10:15:00",
+    "counts": {
+      "bid_add": 182930,
+      "ask_add": 186871,
+      "bid_execution": 1261,
+      "ask_execution": 1264,
+      "bid_cancel": 181948,
+      "ask_cancel": 185780
+    },
+    "exposure_seconds": 900.0,
+    "rates_per_second": {
+      "bid_add": 203.25555555555556,
+      "ask_add": 207.63444444444445,
+      "bid_execution": 1.4011111111111112,
+      "ask_execution": 1.4044444444444444,
+      "bid_cancel": 202.16444444444446,
+      "ask_cancel": 206.42222222222222
+    },
+    "full_observed_seconds": 900,
+    "fano_1s_counts": {
+      "bid_add": 48.75550784483472,
+      "ask_add": 48.79043461536445,
+      "bid_execution": 8.272632645842204,
+      "ask_execution": 7.6768702214838385,
+      "bid_cancel": 47.16518337831154,
+      "ask_cancel": 47.075632534373
+    }
+  },
+  {
+    "time_bin": "10:15:00-10:30:00",
+    "counts": {
+      "bid_add": 147190,
+      "ask_add": 153949,
+      "bid_execution": 1080,
+      "ask_execution": 1294,
+      "bid_cancel": 146368,
+      "ask_cancel": 153050
+    },
+    "exposure_seconds": 900.0,
+    "rates_per_second": {
+      "bid_add": 163.54444444444445,
+      "ask_add": 171.05444444444444,
+      "bid_execution": 1.2,
+      "ask_execution": 1.4377777777777778,
+      "bid_cancel": 162.63111111111112,
+      "ask_cancel": 170.05555555555554
+    },
+    "full_observed_seconds": 900,
+    "fano_1s_counts": {
+      "bid_add": 54.2852998262369,
+      "ask_add": 53.14675197861598,
+      "bid_execution": 4.712643678160892,
+      "ask_execution": 5.464739286137974,
+      "bid_cancel": 53.14380441660628,
+      "ask_cancel": 52.02449053160458
+    }
+  },
+  {
+    "time_bin": "10:30:00-10:45:00",
+    "counts": {
+      "bid_add": 194726,
+      "ask_add": 176671,
+      "bid_execution": 1656,
+      "ask_execution": 1740,
+      "bid_cancel": 193587,
+      "ask_cancel": 175275
+    },
+    "exposure_seconds": 900.0,
+    "rates_per_second": {
+      "bid_add": 216.36222222222221,
+      "ask_add": 196.3011111111111,
+      "bid_execution": 1.84,
+      "ask_execution": 1.9333333333333333,
+      "bid_cancel": 215.09666666666666,
+      "ask_cancel": 194.75
+    },
+    "full_observed_seconds": 900,
+    "fano_1s_counts": {
+      "bid_add": 61.40400060382034,
+      "ask_add": 59.78994986432703,
+      "bid_execution": 5.458335348454728,
+      "ask_execution": 6.330021863373152,
+      "bid_cancel": 59.553887568395595,
+      "ask_cancel": 58.45109742532353
+    }
+  },
+  {
+    "time_bin": "10:45:00-11:00:00",
+    "counts": {
+      "bid_add": 132962,
+      "ask_add": 117993,
+      "bid_execution": 1070,
+      "ask_execution": 1602,
+      "bid_cancel": 132224,
+      "ask_cancel": 116832
+    },
+    "exposure_seconds": 900.0,
+    "rates_per_second": {
+      "bid_add": 147.73555555555555,
+      "ask_add": 131.10333333333332,
+      "bid_execution": 1.1888888888888889,
+      "ask_execution": 1.78,
+      "bid_cancel": 146.91555555555556,
+      "ask_cancel": 129.81333333333333
+    },
+    "full_observed_seconds": 900,
+    "fano_1s_counts": {
+      "bid_add": 57.59102077037607,
+      "ask_add": 52.983224999857796,
+      "bid_execution": 6.790618860000322,
+      "ask_execution": 5.462023971703826,
+      "bid_cancel": 56.63828523841161,
+      "ask_cancel": 51.327972603541035
+    }
+  },
+  {
+    "time_bin": "11:00:00-11:15:00",
+    "counts": {
+      "bid_add": 127433,
+      "ask_add": 125335,
+      "bid_execution": 1620,
+      "ask_execution": 1414,
+      "bid_cancel": 126104,
+      "ask_cancel": 124291
+    },
+    "exposure_seconds": 900.0,
+    "rates_per_second": {
+      "bid_add": 141.59222222222223,
+      "ask_add": 139.26111111111112,
+      "bid_execution": 1.8,
+      "ask_execution": 1.5711111111111111,
+      "bid_cancel": 140.11555555555555,
+      "ask_cancel": 138.10111111111112
+    },
+    "full_observed_seconds": 900,
+    "fano_1s_counts": {
+      "bid_add": 71.56504515574927,
+      "ask_add": 66.50663762828631,
+      "bid_execution": 9.195402298850523,
+      "ask_execution": 7.464056400872822,
+      "bid_cancel": 69.81629711570942,
+      "ask_cancel": 64.05230864569513
+    }
+  },
+  {
+    "time_bin": "11:15:00-11:30:00",
+    "counts": {
+      "bid_add": 79346,
+      "ask_add": 76193,
+      "bid_execution": 1391,
+      "ask_execution": 1231,
+      "bid_cancel": 78268,
+      "ask_cancel": 75242
+    },
+    "exposure_seconds": 900.0,
+    "rates_per_second": {
+      "bid_add": 88.16222222222223,
+      "ask_add": 84.6588888888889,
+      "bid_execution": 1.5455555555555556,
+      "ask_execution": 1.3677777777777778,
+      "bid_cancel": 86.96444444444444,
+      "ask_cancel": 83.60222222222222
+    },
+    "full_observed_seconds": 900,
+    "fano_1s_counts": {
+      "bid_add": 53.34970564565539,
+      "ask_add": 51.13484569591705,
+      "bid_execution": 6.3932518678393135,
+      "ask_execution": 4.885416506651934,
+      "bid_cancel": 51.4522842226074,
+      "ask_cancel": 49.76010274478386
+    }
+  },
+  {
+    "time_bin": "11:30:00-11:45:00",
+    "counts": {
+      "bid_add": 68172,
+      "ask_add": 65725,
+      "bid_execution": 822,
+      "ask_execution": 858,
+      "bid_cancel": 67551,
+      "ask_cancel": 65132
+    },
+    "exposure_seconds": 900.0,
+    "rates_per_second": {
+      "bid_add": 75.74666666666667,
+      "ask_add": 73.02777777777777,
+      "bid_execution": 0.9133333333333333,
+      "ask_execution": 0.9533333333333334,
+      "bid_cancel": 75.05666666666667,
+      "ask_cancel": 72.36888888888889
+    },
+    "full_observed_seconds": 900,
+    "fano_1s_counts": {
+      "bid_add": 49.66722946480271,
+      "ask_add": 42.30228295587302,
+      "bid_execution": 5.674480160437772,
+      "ask_execution": 4.650901934550484,
+      "bid_cancel": 48.304713487270945,
+      "ask_cancel": 41.63306005014067
+    }
+  },
+  {
+    "time_bin": "11:45:00-12:00:00",
+    "counts": {
+      "bid_add": 58419,
+      "ask_add": 59679,
+      "bid_execution": 905,
+      "ask_execution": 873,
+      "bid_cancel": 57733,
+      "ask_cancel": 59107
+    },
+    "exposure_seconds": 900.0,
+    "rates_per_second": {
+      "bid_add": 64.91,
+      "ask_add": 66.31,
+      "bid_execution": 1.0055555555555555,
+      "ask_execution": 0.97,
+      "bid_cancel": 64.14777777777778,
+      "ask_cancel": 65.67444444444445
+    },
+    "full_observed_seconds": 900,
+    "fano_1s_counts": {
+      "bid_add": 44.058569159419704,
+      "ask_add": 51.7887803754536,
+      "bid_execution": 5.974563511329221,
+      "ask_execution": 4.360159627535772,
+      "bid_cancel": 43.57071883229399,
+      "ask_cancel": 49.890607714261414
+    }
+  },
+  {
+    "time_bin": "12:00:00-12:15:00",
+    "counts": {
+      "bid_add": 69766,
+      "ask_add": 65862,
+      "bid_execution": 964,
+      "ask_execution": 883,
+      "bid_cancel": 69183,
+      "ask_cancel": 65167
+    },
+    "exposure_seconds": 900.0,
+    "rates_per_second": {
+      "bid_add": 77.51777777777778,
+      "ask_add": 73.18,
+      "bid_execution": 1.0711111111111111,
+      "ask_execution": 0.9811111111111112,
+      "bid_cancel": 76.87,
+      "ask_cancel": 72.40777777777778
+    },
+    "full_observed_seconds": 900,
+    "fano_1s_counts": {
+      "bid_add": 92.36729672242674,
+      "ask_add": 86.56776090527224,
+      "bid_execution": 9.339681250259472,
+      "ask_execution": 9.082207864028963,
+      "bid_cancel": 91.71382900474997,
+      "ask_cancel": 82.10693335799031
+    }
+  },
+  {
+    "time_bin": "12:15:00-12:30:00",
+    "counts": {
+      "bid_add": 52294,
+      "ask_add": 54562,
+      "bid_execution": 665,
+      "ask_execution": 612,
+      "bid_cancel": 51849,
+      "ask_cancel": 54071
+    },
+    "exposure_seconds": 900.0,
+    "rates_per_second": {
+      "bid_add": 58.10444444444445,
+      "ask_add": 60.62444444444444,
+      "bid_execution": 0.7388888888888889,
+      "ask_execution": 0.68,
+      "bid_cancel": 57.61,
+      "ask_cancel": 60.07888888888889
+    },
+    "full_observed_seconds": 900,
+    "fano_1s_counts": {
+      "bid_add": 46.22993741255749,
+      "ask_add": 48.13906136273262,
+      "bid_execution": 4.289937859108279,
+      "ask_execution": 5.666165019956776,
+      "bid_cancel": 44.98639851141281,
+      "ask_cancel": 46.279406969318906
+    }
+  },
+  {
+    "time_bin": "12:30:00-12:45:00",
+    "counts": {
+      "bid_add": 54952,
+      "ask_add": 59855,
+      "bid_execution": 811,
+      "ask_execution": 585,
+      "bid_cancel": 54416,
+      "ask_cancel": 59407
+    },
+    "exposure_seconds": 900.0,
+    "rates_per_second": {
+      "bid_add": 61.05777777777778,
+      "ask_add": 66.50555555555556,
+      "bid_execution": 0.9011111111111111,
+      "ask_execution": 0.65,
+      "bid_cancel": 60.46222222222222,
+      "ask_cancel": 66.00777777777778
+    },
+    "full_observed_seconds": 900,
+    "fano_1s_counts": {
+      "bid_add": 46.531994025810455,
+      "ask_add": 53.49642940405941,
+      "bid_execution": 6.12542364512428,
+      "ask_execution": 3.4273123983913227,
+      "bid_cancel": 45.36909791303279,
+      "ask_cancel": 52.77709098336804
+    }
+  },
+  {
+    "time_bin": "12:45:00-13:00:00",
+    "counts": {
+      "bid_add": 49250,
+      "ask_add": 57749,
+      "bid_execution": 549,
+      "ask_execution": 578,
+      "bid_cancel": 48878,
+      "ask_cancel": 57342
+    },
+    "exposure_seconds": 900.0,
+    "rates_per_second": {
+      "bid_add": 54.72222222222222,
+      "ask_add": 64.16555555555556,
+      "bid_execution": 0.61,
+      "ask_execution": 0.6422222222222222,
+      "bid_cancel": 54.30888888888889,
+      "ask_cancel": 63.71333333333333
+    },
+    "full_observed_seconds": 900,
+    "fano_1s_counts": {
+      "bid_add": 39.33712020688533,
+      "ask_add": 42.888817417079345,
+      "bid_execution": 3.4174766133591437,
+      "ask_execution": 5.065828621574999,
+      "bid_cancel": 38.67069625260711,
+      "ask_cancel": 41.74360266595493
+    }
+  },
+  {
+    "time_bin": "13:00:00-13:15:00",
+    "counts": {
+      "bid_add": 54256,
+      "ask_add": 61488,
+      "bid_execution": 615,
+      "ask_execution": 544,
+      "bid_cancel": 53823,
+      "ask_cancel": 61104
+    },
+    "exposure_seconds": 900.0,
+    "rates_per_second": {
+      "bid_add": 60.284444444444446,
+      "ask_add": 68.32,
+      "bid_execution": 0.6833333333333333,
+      "ask_execution": 0.6044444444444445,
+      "bid_cancel": 59.803333333333335,
+      "ask_cancel": 67.89333333333333
+    },
+    "full_observed_seconds": 900,
+    "fano_1s_counts": {
+      "bid_add": 60.64643945614057,
+      "ask_add": 96.88448132585518,
+      "bid_execution": 5.926503703301692,
+      "ask_execution": 4.536625662500819,
+      "bid_cancel": 59.53452153979686,
+      "ask_cancel": 96.7766144105304
+    }
+  },
+  {
+    "time_bin": "13:15:00-13:30:00",
+    "counts": {
+      "bid_add": 45805,
+      "ask_add": 47385,
+      "bid_execution": 544,
+      "ask_execution": 623,
+      "bid_cancel": 45482,
+      "ask_cancel": 46891
+    },
+    "exposure_seconds": 900.0,
+    "rates_per_second": {
+      "bid_add": 50.894444444444446,
+      "ask_add": 52.65,
+      "bid_execution": 0.6044444444444445,
+      "ask_execution": 0.6922222222222222,
+      "bid_cancel": 50.535555555555554,
+      "ask_cancel": 52.10111111111111
+    },
+    "full_observed_seconds": 900,
+    "fano_1s_counts": {
+      "bid_add": 48.632159785539606,
+      "ask_add": 54.91962156960302,
+      "bid_execution": 11.15427272132415,
+      "ask_execution": 5.7845099870194945,
+      "bid_cancel": 47.145428579380585,
+      "ask_cancel": 53.20837718241272
+    }
+  },
+  {
+    "time_bin": "13:30:00-13:45:00",
+    "counts": {
+      "bid_add": 52410,
+      "ask_add": 52310,
+      "bid_execution": 600,
+      "ask_execution": 659,
+      "bid_cancel": 51957,
+      "ask_cancel": 51837
+    },
+    "exposure_seconds": 900.0,
+    "rates_per_second": {
+      "bid_add": 58.233333333333334,
+      "ask_add": 58.12222222222222,
+      "bid_execution": 0.6666666666666666,
+      "ask_execution": 0.7322222222222222,
+      "bid_cancel": 57.73,
+      "ask_cancel": 57.596666666666664
+    },
+    "full_observed_seconds": 900,
+    "fano_1s_counts": {
+      "bid_add": 90.65606190940386,
+      "ask_add": 88.80351774704961,
+      "bid_execution": 9.443826473859753,
+      "ask_execution": 5.414917266023046,
+      "bid_cancel": 90.88596795292106,
+      "ask_cancel": 87.87553152569474
+    }
+  },
+  {
+    "time_bin": "13:45:00-14:00:00",
+    "counts": {
+      "bid_add": 42527,
+      "ask_add": 39023,
+      "bid_execution": 608,
+      "ask_execution": 631,
+      "bid_cancel": 42108,
+      "ask_cancel": 38538
+    },
+    "exposure_seconds": 900.0,
+    "rates_per_second": {
+      "bid_add": 47.25222222222222,
+      "ask_add": 43.35888888888889,
+      "bid_execution": 0.6755555555555556,
+      "ask_execution": 0.7011111111111111,
+      "bid_cancel": 46.78666666666667,
+      "ask_cancel": 42.82
+    },
+    "full_observed_seconds": 900,
+    "fano_1s_counts": {
+      "bid_add": 42.41630046819959,
+      "ask_add": 48.988216013732725,
+      "bid_execution": 7.414920086645978,
+      "ask_execution": 8.241485080270587,
+      "bid_cancel": 41.332736319858974,
+      "ask_cancel": 46.44630418665403
+    }
+  },
+  {
+    "time_bin": "14:00:00-14:15:00",
+    "counts": {
+      "bid_add": 51266,
+      "ask_add": 51971,
+      "bid_execution": 1028,
+      "ask_execution": 739,
+      "bid_cancel": 50658,
+      "ask_cancel": 51406
+    },
+    "exposure_seconds": 900.0,
+    "rates_per_second": {
+      "bid_add": 56.96222222222222,
+      "ask_add": 57.745555555555555,
+      "bid_execution": 1.1422222222222222,
+      "ask_execution": 0.8211111111111111,
+      "bid_cancel": 56.28666666666667,
+      "ask_cancel": 57.117777777777775
+    },
+    "full_observed_seconds": 900,
+    "fano_1s_counts": {
+      "bid_add": 73.70485522368934,
+      "ask_add": 82.43533906744294,
+      "bid_execution": 11.750210999683722,
+      "ask_execution": 8.141927355759885,
+      "bid_cancel": 70.44864304331199,
+      "ask_cancel": 81.07069395473606
+    }
+  },
+  {
+    "time_bin": "14:15:00-14:30:00",
+    "counts": {
+      "bid_add": 39240,
+      "ask_add": 35812,
+      "bid_execution": 573,
+      "ask_execution": 453,
+      "bid_cancel": 38907,
+      "ask_cancel": 35423
+    },
+    "exposure_seconds": 900.0,
+    "rates_per_second": {
+      "bid_add": 43.6,
+      "ask_add": 39.791111111111114,
+      "bid_execution": 0.6366666666666667,
+      "ask_execution": 0.5033333333333333,
+      "bid_cancel": 43.23,
+      "ask_cancel": 39.35888888888889
+    },
+    "full_observed_seconds": 900,
+    "fano_1s_counts": {
+      "bid_add": 51.90721596881353,
+      "ask_add": 50.16180953383177,
+      "bid_execution": 4.466026824452943,
+      "ask_execution": 3.538125511053387,
+      "bid_cancel": 50.736698729948266,
+      "ask_cancel": 49.62878391668567
+    }
+  },
+  {
+    "time_bin": "14:30:00-14:45:00",
+    "counts": {
+      "bid_add": 37985,
+      "ask_add": 36526,
+      "bid_execution": 675,
+      "ask_execution": 589,
+      "bid_cancel": 37481,
+      "ask_cancel": 36091
+    },
+    "exposure_seconds": 900.0,
+    "rates_per_second": {
+      "bid_add": 42.205555555555556,
+      "ask_add": 40.58444444444444,
+      "bid_execution": 0.75,
+      "ask_execution": 0.6544444444444445,
+      "bid_cancel": 41.64555555555555,
+      "ask_cancel": 40.10111111111111
+    },
+    "full_observed_seconds": 900,
+    "fano_1s_counts": {
+      "bid_add": 46.75388300194018,
+      "ask_add": 52.93530449944778,
+      "bid_execution": 4.981460882461994,
+      "ask_execution": 7.406416486154213,
+      "bid_cancel": 45.92082202628196,
+      "ask_cancel": 51.9402249763598
+    }
+  },
+  {
+    "time_bin": "14:45:00-15:00:00",
+    "counts": {
+      "bid_add": 32760,
+      "ask_add": 32761,
+      "bid_execution": 610,
+      "ask_execution": 653,
+      "bid_cancel": 32289,
+      "ask_cancel": 32307
+    },
+    "exposure_seconds": 900.0,
+    "rates_per_second": {
+      "bid_add": 36.4,
+      "ask_add": 36.40111111111111,
+      "bid_execution": 0.6777777777777778,
+      "ask_execution": 0.7255555555555555,
+      "bid_cancel": 35.876666666666665,
+      "ask_cancel": 35.89666666666667
+    },
+    "full_observed_seconds": 900,
+    "fano_1s_counts": {
+      "bid_add": 43.80239337970164,
+      "ask_add": 46.749486650188665,
+      "bid_execution": 6.959463155783237,
+      "ask_execution": 4.368118736659935,
+      "bid_cancel": 42.403561846258334,
+      "ask_cancel": 45.45916434424151
+    }
+  },
+  {
+    "time_bin": "15:00:00-15:15:00",
+    "counts": {
+      "bid_add": 50729,
+      "ask_add": 48874,
+      "bid_execution": 827,
+      "ask_execution": 883,
+      "bid_cancel": 50108,
+      "ask_cancel": 48226
+    },
+    "exposure_seconds": 900.0,
+    "rates_per_second": {
+      "bid_add": 56.36555555555555,
+      "ask_add": 54.30444444444444,
+      "bid_execution": 0.9188888888888889,
+      "ask_execution": 0.9811111111111112,
+      "bid_cancel": 55.675555555555555,
+      "ask_cancel": 53.58444444444444
+    },
+    "full_observed_seconds": 900,
+    "fano_1s_counts": {
+      "bid_add": 81.55496112508322,
+      "ask_add": 75.36455400536668,
+      "bid_execution": 5.4414497903757475,
+      "ask_execution": 7.367958862055015,
+      "bid_cancel": 81.97859555506938,
+      "ask_cancel": 73.34368728401371
+    }
+  },
+  {
+    "time_bin": "15:15:00-15:30:00",
+    "counts": {
+      "bid_add": 36433,
+      "ask_add": 41318,
+      "bid_execution": 983,
+      "ask_execution": 851,
+      "bid_cancel": 35638,
+      "ask_cancel": 40675
+    },
+    "exposure_seconds": 900.0,
+    "rates_per_second": {
+      "bid_add": 40.48111111111111,
+      "ask_add": 45.90888888888889,
+      "bid_execution": 1.0922222222222222,
+      "ask_execution": 0.9455555555555556,
+      "bid_cancel": 39.59777777777778,
+      "ask_cancel": 45.19444444444444
+    },
+    "full_observed_seconds": 900,
+    "fano_1s_counts": {
+      "bid_add": 40.618256829158334,
+      "ask_add": 51.48686368151608,
+      "bid_execution": 7.293297514928251,
+      "ask_execution": 3.4942846798048395,
+      "bid_cancel": 39.686792309842076,
+      "ask_cancel": 50.47548084910291
+    }
+  },
+  {
+    "time_bin": "15:30:00-15:45:00",
+    "counts": {
+      "bid_add": 45337,
+      "ask_add": 43838,
+      "bid_execution": 1518,
+      "ask_execution": 1400,
+      "bid_cancel": 44354,
+      "ask_cancel": 42722
+    },
+    "exposure_seconds": 900.0,
+    "rates_per_second": {
+      "bid_add": 50.37444444444444,
+      "ask_add": 48.708888888888886,
+      "bid_execution": 1.6866666666666668,
+      "ask_execution": 1.5555555555555556,
+      "bid_cancel": 49.282222222222224,
+      "ask_cancel": 47.46888888888889
+    },
+    "full_observed_seconds": 900,
+    "fano_1s_counts": {
+      "bid_add": 53.14864560331431,
+      "ask_add": 42.74533068232153,
+      "bid_execution": 5.221638447638385,
+      "ask_execution": 5.1015413952009805,
+      "bid_cancel": 51.491182654588705,
+      "ask_cancel": 41.28589308460278
+    }
+  }
+]

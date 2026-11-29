@@ -1,0 +1,41 @@
+{
+  "analysis_start": "2026-10-27T09:45:00-04:00",
+  "analysis_end": "2026-10-27T15:45:00-04:00",
+  "clock": "ts_recv",
+  "source": {
+    "publisher_id": 2,
+    "instrument_id": 15144,
+    "channel_id": 0
+  },
+  "event_selection": "All price levels; replacement cancel/add legs included; arrivals, not shares.",
+  "observation_mask": "Positive bid/ask depth and prices; bid < ask. Arrivals use pre-F_LAST-group quote; exposure uses post-group quote. Snapshot/reset groups have no counted arrivals.",
+  "quality_policy": "Fail on incremental bad-book/bad-ts_recv flags, receive-time regression, or reconstruction/classification errors. Pre-window clear-book markers may have synthetic/bad receive timestamps and still clear the book. No reordering or silent skipping.",
+  "replayed_groups_including_warmup": 7083550,
+  "raw_records_including_warmup": 9223857,
+  "eligible_groups_in_window": 5874917,
+  "window_seconds": 21600,
+  "valid_exposure_seconds": 21600.0,
+  "coverage_fraction": 1.0,
+  "excluded_arrivals": {},
+  "counts": {
+    "bid_add": 1914995,
+    "ask_add": 1915566,
+    "bid_execution": 23210,
+    "ask_execution": 22384,
+    "bid_cancel": 1898371,
+    "ask_cancel": 1898737
+  },
+  "constant_rates_per_second": {
+    "bid_add": 88.65717592592593,
+    "ask_add": 88.6836111111111,
+    "bid_execution": 1.074537037037037,
+    "ask_execution": 1.0362962962962963,
+    "bid_cancel": 87.88754629629629,
+    "ask_cancel": 87.90449074074074
+  },
+  "bin_minutes": 15,
+  "interpretation": "Same-day descriptive fits, not held-out forecasts. Overdispersion can reflect batching, varying intensity, or dependence; it does not establish Hawkes excitation.",
+  "symbol": "SPY",
+  "input_file": "xnas-itch-20261027.mbo.dbn.zst",
+  "elapsed_replay_seconds": 80.66002691700123
+}

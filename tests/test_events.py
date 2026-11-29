@@ -11,11 +11,16 @@ def make_record(
     size: int = 30,
     *,
     last: bool = True,
+    sequence: int = 1,
+    publisher_id: int = 2,
+    instrument_id: int = 12345,
+    channel_id: int = 0,
+    snapshot: bool = False,
 ) -> db.MBOMsg:
-    """Create synthetic records from the same source message."""
+    """Create a synthetic record with explicit source and message boundaries."""
     return db.MBOMsg(
-        publisher_id=2,
-        instrument_id=12345,
+        publisher_id=publisher_id,
+        instrument_id=instrument_id,
         ts_event=0,
         ts_recv=0,
         order_id=order_id,
@@ -23,9 +28,9 @@ def make_record(
         side=db.Side(side),
         price=100 * 1_000_000_000,
         size=size,
-        flags=128 if last else 0,
-        channel_id=0,
-        sequence=1,
+        flags=(128 if last else 0) | (32 if snapshot else 0),
+        channel_id=channel_id,
+        sequence=sequence,
         ts_in_delta=0,
     )
 
@@ -108,3 +113,118 @@ def test_mismatched_fill_and_cancel_are_rejected(order_id, side, size):
 
     with pytest.raises(ValueError, match="do not match"):
         classify_event([fill, cancel])
+
+
+def test_two_cancellations_in_one_complete_group():
+    first = make_record("C", "B", order_id=3832, size=14,
+                        sequence=1115903275, last=False)
+    second = make_record("C", "B", order_id=3872, size=1,
+                         sequence=1115903276)
+
+    events = classify_event([first, second])
+
+    assert [event.stream for event in events] == ["bid_cancel", "bid_cancel"]
+    assert [event.record for event in events] == [first, second]
+    assert all(not event.is_replace for event in events)
+
+
+def test_cancel_and_add_from_different_messages_are_not_a_replacement():
+    cancel = make_record("C", "B", sequence=10, last=False)
+    add = make_record("A", "B", order_id=2001, sequence=11)
+
+    events = classify_event([cancel, add])
+
+    assert [event.stream for event in events] == ["bid_cancel", "bid_add"]
+    assert all(not event.is_replace for event in events)
+    assert all(event.linked_record is None for event in events)
+
+
+def test_execution_between_independent_messages_is_counted_once():
+    cancel = make_record("C", "A", sequence=10, last=False)
+    trade = make_record("T", "A", order_id=0, sequence=11, last=False)
+    fill = make_record("F", "B", sequence=11, last=False)
+    reduction = make_record("C", "B", sequence=11, last=False)
+    add = make_record("A", "B", sequence=12)
+
+    events = classify_event([cancel, trade, fill, reduction, add])
+
+    assert [event.stream for event in events] == [
+        "ask_cancel", "bid_execution", "bid_add",
+    ]
+    assert [event.record for event in events] == [cancel, fill, add]
+    assert events[1].linked_record is reduction
+    assert all(not event.is_replace for event in events)
+
+
+def test_replacement_inside_multi_message_group_keeps_linked_legs():
+    old = make_record("C", "B", sequence=10, last=False)
+    new = make_record("A", "B", order_id=2001, sequence=10, last=False)
+    unrelated = make_record("C", "A", sequence=11)
+
+    events = classify_event([old, new, unrelated])
+
+    assert [event.stream for event in events] == [
+        "bid_cancel", "bid_add", "ask_cancel",
+    ]
+    assert [event.is_replace for event in events] == [True, True, False]
+    assert events[0].linked_record is new
+    assert events[1].linked_record is old
+
+
+def test_sequence_runs_preserve_input_order_without_global_regrouping():
+    records = [
+        make_record("C", "B", sequence=11, last=False),
+        make_record("A", "A", sequence=10, last=False),
+        make_record("A", "B", sequence=11),
+    ]
+
+    events = classify_event(records)
+
+    assert [event.record for event in events] == records
+    assert all(not event.is_replace for event in events)
+
+
+def test_fill_cannot_be_paired_across_sequence_boundary():
+    fill = make_record("F", "B", sequence=10, last=False)
+    cancel = make_record("C", "B", sequence=11)
+
+    with pytest.raises(ValueError, match="Unsupported.*F"):
+        classify_event([fill, cancel])
+
+
+@pytest.mark.parametrize(
+    "other_source", [{"publisher_id": 3}, {"instrument_id": 54321},
+                     {"channel_id": 1}],
+)
+def test_mixed_sources_are_rejected(other_source):
+    first = make_record("C", "B", last=False)
+    second = make_record("C", "B", sequence=2, **other_source)
+
+    with pytest.raises(ValueError, match="one.*source"):
+        classify_event([first, second])
+
+
+def test_multi_sequence_snapshot_does_not_produce_arrivals():
+    records = [
+        make_record("A", "B", sequence=10, last=False, snapshot=True),
+        make_record("A", "A", sequence=11, snapshot=True),
+    ]
+
+    assert classify_event(records) == []
+
+
+def test_mixed_snapshot_and_incremental_group_is_still_rejected():
+    records = [
+        make_record("A", "B", last=False, snapshot=True),
+        make_record("A", "A", sequence=2),
+    ]
+
+    with pytest.raises(ValueError, match="Mixed snapshot"):
+        classify_event(records)
+
+
+def test_multiple_complete_groups_are_still_rejected():
+    records = [make_record("C", "B"), make_record("C", "A", sequence=2)]
+
+    with pytest.raises(ValueError, match="one complete event"):
+        classify_event(records)

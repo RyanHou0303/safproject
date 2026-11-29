@@ -4,9 +4,103 @@ This project studies whether clustered order arrivals improve prediction of the 
 
 We will reconstruct Nasdaq limit order books, study limit-order placement distances, and compare a Poisson queueing model, a queue-reactive model, and a Hawkes-driven model. A queue-imbalance logistic regression will serve as a predictive benchmark.
 
-**Current status (November 26, 2026):** prototype modules exist for local MBO ingestion, order-book replay, six-stream event classification, basic features, next-mid-price-move labels, a logistic benchmark, Poisson rate estimation, configurable time-bin counts, and counts conditional on pre-event queue sizes. The synthetic test suite has **29 passing tests**. We are preparing the queue-reactive model: state-conditioned counts exist, but state exposure and conditional rate estimation are not implemented. Real-data reconstruction validation, Parquet output, Hawkes models, and the shared simulator remain pending. The research scope and December 1 checkpoint come from `proposal_v2.pdf`; the sections below distinguish current prototypes from the remaining implementation plan.
+**Current status (November 28, 2026):** prototype modules exist for local MBO ingestion, order-book replay, six-stream event classification, basic features, next-mid-price-move labels, a logistic benchmark, Poisson rate estimation, configurable time-bin counts, and counts conditional on pre-event queue sizes. The synthetic test suite has **50 passing tests**. A one-day streaming replay/Poisson pipeline now computes valid exposure and produces descriptive comparison plots; see below. Classification supports multiple source-message sequences within one `F_LAST` group. We are preparing the queue-reactive model: state-conditioned counts exist, but state exposure and conditional rate estimation are not implemented. Independent reconstruction validation, Parquet output, Hawkes models, and the shared simulator remain pending. The research scope and December 1 checkpoint come from `proposal_v2.pdf`; the sections below distinguish current prototypes from the remaining implementation plan.
 
 **Start here:** [Code guide: inputs, outputs, and key classes](docs/code_examples.md). It explains `Order`, `OrderBook`, `Event`, `ReplayStep`, `Label`, `PoissonBin`, and `QueueState`, with one runnable synthetic example connecting the implemented modules. No market-data download is needed.
+
+### One-day replay and Poisson diagnostics
+
+```bash
+uv sync
+.venv/bin/python scripts/replay_poisson_day.py --date 2026-10-27 --symbol SPY
+```
+
+The script discovers the local DBN file, replays from its initial snapshot for book initialization, and analyzes 09:45–15:45 New York time. Session manifests under `data/metadata/databento/*/sessions.csv` supply trading dates and early-close hours. `--input`, `--sessions`, `--start`, `--end`, `--bin-minutes`, and `--output-dir` provide overrides. The analysis ends at the session close on early-close days.
+
+Rates count arrivals at **all price levels**, including both replacement legs, rather than shares or raw `T/F/C` rows. A group's arrivals require a valid pre-group quote (positive bid/ask sizes and prices, with bid below ask). Exposure is the time for which the post-group quote remains valid, including time with no arrivals. Both are clipped to the same analysis window; the input must reach its end. This is a group-level observation mask, not intermediate state conditioning within a multi-message `F_LAST` group.
+
+Outputs under `artifacts/poisson/SPY_2026-10-27/`:
+
+- `summary.json`: six constant session rates, counts, coverage, observation policy, and source metadata.
+- `time_bins.json`: six counts, valid seconds, fitted rates, and one-second Fano factors per time bin.
+- `one_second_counts.npz`: six one-second count series and exposure in nanoseconds; partial seconds remain identifiable.
+- `lambda_comparison.png`: time-bin rates against the constant session rate.
+- `count_distribution.png`: empirical one-second count distributions against a constant Poisson and a mixture fitted within time bins, using fully observed seconds.
+- `dispersion.png`: within-bin variance/mean of fully observed one-second counts, with a Poisson reference of 1.
+
+These are **same-day descriptive fits**, not held-out forecast scores. Overdispersion alone does not establish Hawkes excitation. The pipeline fails on reconstruction/classification errors, source mixing, receive-time regression, or incremental bad-book/bad-receive-time flags. Pre-window clear-book markers with synthetic receive times are still applied. Completing a replay is not an independent comparison against provider best quotes.
+
+#### SPY example: October 27, 2026
+
+This example uses **Nasdaq `XNAS.ITCH` SPY data from 09:45 to 15:45 America/New_York**, a six-hour research window, not the full trading session or consolidated activity across all venues. Replay starts at the beginning of the UTC-dated file to initialize the book and stops after reaching the analysis end. It processed **9,223,857 raw records in 7,083,550 completed groups**, including initialization and pre-window records. The research window has **21,600 valid exposure seconds (100% coverage under the stated quote mask)**. That coverage figure does not independently validate the reconstruction against provider quotes.
+
+The six streams remain the modeling objects. Within each of **24 fifteen-minute windows**, each stream gets its own Poisson rate:
+
+```text
+lambda(stream, window) = classified arrival count / valid observed seconds
+```
+
+Different streams may have very different rates; Poisson modeling does not require additions and executions to occur equally often. Fitting six marginal rates also does not establish independence between the streams. The table below pools the six-hour window to provide an additional constant-rate reference; these are not the 24 sets of fitted time-bin rates.
+
+| Stream | Arrival count | Constant reference lambda (events/second) |
+| --- | ---: | ---: |
+| `bid_add` | 1,914,995 | 88.6572 |
+| `ask_add` | 1,915,566 | 88.6836 |
+| `bid_execution` | 23,210 | 1.0745 |
+| `ask_execution` | 22,384 | 1.0363 |
+| `bid_cancel` | 1,898,371 | 87.8875 |
+| `ask_cancel` | 1,898,737 | 87.9045 |
+
+Counts represent **operations, not shares, distinct orders, or an order's waiting time**. Execution sides refer to the resting order: `bid_execution` means a displayed buy order was filled. A partial fill is one execution event, and one order can have several fills. Standalone trade prints without a displayed resting-order attribution do not enter these six streams. Consequently, 23,210 is not SPY's total daily trade count. See the [Nasdaq normalization rules](https://databento.com/docs/datasets/xnas-itch).
+
+The underlying raw `A` and `F` counts match the reported addition and execution counts. A further [event-origin audit](docs/figures/poisson/SPY_2026-10-27/event_origin_audit.json) splits bid additions into **1,373,030 ordinary (non-replacement) additions** and **541,965 replacement additions**; replacement legs account for about **28.3%** of bid additions. Bid cancellations similarly include **1,356,406 ordinary cancellations** and **541,965 replacement cancellations**. Thus, the large addition/execution ratio is present in the source messages and is not solely explained by replacement handling. These message ratios are not an order execution probability: partial operations, replacements, existing orders at the window boundary, and all-price-level coverage matter. The SEC discusses this distinction in its [market activity methodology](https://www.sec.gov/featured-topics/market-structure-analytics/market-activity-report-methodology).
+
+#### Figure 1: intraday rates versus a constant reference
+
+![Six SPY event rates by 15-minute window, compared with constant rates over the six-hour research window](docs/figures/poisson/SPY_2026-10-27/lambda_comparison.png)
+
+Each panel is one event stream. The horizontal axis is **New York clock time**, and the vertical axis is **arrivals per valid second**. Colored points show the fitted rate in each 15-minute window; the dashed line shows the constant six-hour reference rate.
+
+Activity varies considerably within this day. For example, `bid_add` is **232.01 events/second at 09:45–10:00** and **36.40 at 14:45–15:00**, compared with its six-hour average of 88.66. Bid/ask addition and cancellation rates are close in aggregate, but this does not establish an absence of short-lived directional imbalance or price trends. One day shows time variation; multiple days are needed to establish recurring intraday seasonality.
+
+#### Figure 2: distribution of counts in one-second intervals
+
+![Observed one-second event-count distributions compared with constant Poisson distributions and mixtures of the 24 time-bin Poisson distributions](docs/figures/poisson/SPY_2026-10-27/count_distribution.png)
+
+This figure **pools the fully observed one-second intervals across all 24 windows**. It is not a separate goodness-of-fit plot for each window. All six panels use the same count-based statistic:
+
+- **Horizontal axis:** the integer number of events in one second, such as 0, 1, or 2. It is not elapsed time or an order's time to fill.
+- **Vertical axis:** the probability/fraction of one-second intervals with that event count, not a continuous probability density.
+- **Observed line:** the empirical count frequencies from the 21,600 fully observed seconds.
+- **Gray dashed line:** a Poisson probability mass function using the constant six-hour rate.
+- **Purple line:** a time-weighted mixture of the Poisson distributions fitted within the individual windows. At each integer count `k`, it averages the windows' probabilities for that same `k`:
+
+```text
+P_mixture(k) = sum over windows b of [weight_b * PoissonPMF(k; lambda_b * 1 second)]
+weight_b = fully observed seconds in window b / all fully observed seconds
+```
+
+Here every window has 900 fully observed seconds, so each weight is **1/24**. Averaging the probability mass functions is different from averaging the lambdas first; the latter produces the gray constant-rate reference in this fully covered example. These comparisons use the fitting day's data, not held-out observations.
+
+Each panel has its own horizontal range, ending near the empirical 99.5th percentile; the omitted observed tail fraction is annotated. Addition/cancellation counts span hundreds of integers, so their steps look closely packed. Execution counts occupy far fewer integers, making their steps conspicuous. **Every panel is discrete**, including the model curves whose integer probability values are joined by lines.
+
+For `bid_execution`, **66.53% of seconds contain zero events**, compared with **34.15%** under the constant-rate Poisson and **36.99%** under the time-bin mixture. This is evidence that the observed counts are more uneven than these fitted references. It does not mean most orders fill within one second; order waiting times would require linking each order's addition and subsequent fills.
+
+#### Figure 3: dispersion within each time bin
+
+![Variance-to-mean ratios of one-second event counts within each 15-minute window, with a Poisson reference of one](docs/figures/poisson/SPY_2026-10-27/dispersion.png)
+
+For each event stream and 15-minute window, this figure computes **sample variance / sample mean** of the fully observed one-second counts (including zero-count seconds). Under a constant-rate Poisson count model, the population variance equals its mean, so **1** is the reference. The median observed ratios across this day's windows are:
+
+| Operation | Bid median variance/mean | Ask median variance/mean |
+| --- | ---: | ---: |
+| Addition | 52.5 | 53.0 |
+| Execution | 6.0 | 5.5 |
+| Cancellation | 51.1 | 51.6 |
+
+The observed overdispersion remains after dividing the day into 15-minute windows. This identifies a limitation of the simple within-window Poisson baseline, not a reason to abandon any of the six event types. Finer time variation, batched activity, state dependence, and event dependence are possible contributors; these plots alone do not identify their causes or prove Hawkes self-excitation. Marginal count distributions also do not test independent increments or cross-stream dependence. No out-of-sample predictive improvement is established here.
+
+The committed [aggregate summary](docs/figures/poisson/SPY_2026-10-27/summary.json) and [time-bin results](docs/figures/poisson/SPY_2026-10-27/time_bins.json) accompany this frozen figure snapshot. Raw DBN files and the full generated artifact directory remain local. Before using these fitted rates in a best-queue price simulator, agree on the eligible price levels, price-improving additions, replacement policy, and event-size treatment; the current all-level counts are a descriptive baseline.
 
 ### Implementation progress
 
@@ -14,9 +108,9 @@ We will reconstruct Nasdaq limit order books, study limit-order placement distan
 | --- | --- |
 | Environment | `pyproject.toml` and `uv.lock` record dependencies, including Databento, PyYAML, pytest, and scikit-learn. Use uv to reproduce the environment. |
 | Configuration | `configs/project.yaml` sets XNAS.ITCH/MBO, SPY and QQQ, session hours, paths, and seed. `src/saf/config.py` loads the configuration and resolves paths. Dates and sample size remain open. |
-| Local ingestion | `src/saf/data/ingest.py` reads local DBN files, checks the MBO schema, yields MBO records in file order, and provides a preview command. Reading an actual market-data file is not yet validated. |
+| Local ingestion | `src/saf/data/ingest.py` reads local DBN files, checks the MBO schema, yields MBO records in file order, and provides a preview command. Local SPY DBN files are available and real records have been read and replayed. |
 | Basic order book | `src/saf/data/book.py` stores current resting orders by ID and aggregates displayed size by price in `bids` and `asks`. It handles additions, reductions, modifications, and resets. A quote is returned only at `F_LAST` with both sides present. Orders remain until their size reaches zero or the book is cleared. Explicit FIFO queue positions are not implemented. |
-| Event classification | `src/saf/data/events.py` converts complete XNAS.ITCH message groups into six event streams. `T -> F -> C` and `F -> C` produce one execution, using the resting side from `F`. Replacements produce marked cancel/add legs. Snapshot-only groups produce no arrival events; mixed snapshot/incremental groups currently raise an error. |
+| Event classification | `src/saf/data/events.py` splits each complete `F_LAST` group into consecutive source-message sequence runs and converts them into six event streams. `T -> F -> C` and `F -> C` produce one execution, using the resting side from `F`. Replacements produce marked cancel/add legs only within the same source message. Snapshot-only groups produce no arrival events; mixed snapshot/incremental groups currently raise an error. |
 | Replay orchestration | `src/saf/data/replay.py` maintains separate books and pending message lists for each `(publisher_id, instrument_id, channel_id)`. Every record reaches the book. At `F_LAST`, it classifies the group, clears that group's pending buffer, and yields a `ReplayStep` with raw records, classified events, and before/after quotes. It preserves input order and rejects unfinished groups at end of input. |
 | Basic features | `src/saf/features.py` calculates best bid/ask sizes, spread and mid-price in dollars, and queue imbalance from one quote. Placement distances, time-of-day features, and liquidity regimes remain to be added. |
 | Labels | `src/saf/labels.py` assigns `y_up=1` for the next upward mid-price change, `0` for downward, and `None` when no usable outcome is observed. It also records `next_move_index`. Unchanged prices are skipped, and `None` quotes break valid intervals. Callers must supply one instrument/source/day at a time. |
@@ -25,9 +119,9 @@ We will reconstruct Nasdaq limit order books, study limit-order placement distan
 | Time-bin counts | `src/saf/data/binning.py` provides `bin_event_stream()`: classified events plus explicit timezone-aware start/end times produce six counts per time bin. Default width is 15 minutes; `bin_minutes` is configurable. Bins use `[left, right)`, preserve empty bins, and use `ts_recv` by default. It counts arrivals, not shares, and does not calculate valid exposure. |
 | State-conditioned counts | `src/saf/data/state_events.py` provides `bin_events_by_state()`: replay steps produce `time bin -> (best bid shares, best ask shares) -> six counts`. It uses `quote_before`, skips missing pre-event quotes, and reuses `bin_event_stream()` for each state. States are exact share-size pairs, with no small/medium/large grouping. It buffers events in memory and is currently a small-sample prototype. |
 | Queue-reactive fitting | **Preparation only.** Conditional counts are available. State dwell times, sparse-state handling, and `lambda = count / state exposure seconds` still need implementation; `models/queue_reactive.py` does not exist yet. |
-| Existing tests | **29 passing synthetic cases:** 3 book tests, 13 event tests, 6 replay tests, and 7 binning cases (including a parametrized timestamp conversion). Binning coverage includes six-type counts, interval boundaries, empty bins, configurable width, a partial last bin, and mixed-instrument rejection. |
+| Existing tests | **50 passing synthetic cases:** 3 book tests, 25 event tests, 6 replay tests, 7 binning cases, and 9 pipeline cases. Pipeline coverage includes valid exposure, zero-count seconds, partial-second/bin boundaries, quality flags, early closes, and incomplete coverage. |
 
-All verification reported here uses hand-built messages or synthetic examples. State-conditioned counting has been checked with the runnable example in the code guide, but has no dedicated test file. Features, labels, and model helpers also lack dedicated test files. There are no validated real-data model results or integrated research outputs yet.
+Automated tests use hand-built messages or synthetic examples. The one-day pipeline provides real-data descriptive outputs, while independent reconstruction validation and held-out predictive evaluation remain pending. State-conditioned counting has been checked with the runnable example in the code guide, but has no dedicated test file. Features, labels, and model helpers also lack dedicated test files.
 
 ### Where we continue next
 
@@ -49,7 +143,7 @@ A partial execution or cancellation counts as one event with its quantity in `si
 
 **Remaining connections and work:**
 
-- Connect the existing time/state counts to valid exposure. Count classified events, not individual `T/F/C` records. Include observed time with no arrivals and exclude invalid intervals from both counts and exposure. The counters currently filter timestamps but do not automatically exclude every invalid book interval.
+- The one-day pipeline connects time-bin counts to a group-level quote observation mask and valid exposure. Extend the shared contract to multi-day and state-conditioned estimation. Count classified events, not individual `T/F/C` records; include observed time with no arrivals and use matching eligibility rules for counts and exposure. The standalone counters do not automatically apply every validity rule.
 - Fix the model clock (`ts_recv` or `ts_event`), event-selection policy, dates, and chronological split. Replay itself does not sort by sequence or timestamp. Diagnose timestamp and sequence issues without silently reordering book updates.
 - Implement reconstruction validation and Parquet storage, then verify a small real instrument-day with correct book initialization. Extend coverage for modification edge cases and snapshot transitions.
 - Add placement-distance analysis, liquidity regimes, and a common forecast grid. The current label prototype works on the supplied quote sequence; it does not construct that grid.

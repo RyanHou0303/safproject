@@ -1,5 +1,6 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
+from itertools import groupby
 
 import databento as db
 
@@ -50,12 +51,13 @@ def _make_event(
 
 
 def classify_event(records: Sequence[db.MBOMsg]) -> list[Event]:
-    """Classify one complete XNAS.ITCH event in original record order.
+    """Classify one F_LAST-completed XNAS.ITCH group in original order.
 
-    Input [trade, fill, cancel] -> [Event("bid_execution", fill, cancel)]
-    when the resting side is bid. The three raw records count as one fill.
-    Input [ordinary_cancel] -> one bid_cancel or ask_cancel Event.
-    Snapshot-only/reset groups -> []; see docs/code_examples.md.
+    One group may contain multiple source messages. Split consecutive runs
+    of the same sequence, then classify each source message independently.
+    Only the complete group must end with F_LAST, not each sequence run.
+    A T/F/C message counts as one fill; separate C messages count separately.
+    Snapshot-only/reset groups produce no arrivals.
     """
     if not records:
         return []
@@ -66,6 +68,17 @@ def classify_event(records: Sequence[db.MBOMsg]) -> list[Event]:
 
     if any(int(record.flags) & F_LAST for record in records[:-1]):
         raise ValueError("Pass one complete event at a time.")
+
+    sources = {
+        (
+            int(record.publisher_id),
+            int(record.instrument_id),
+            int(record.channel_id),
+        )
+        for record in records
+    }
+    if len(sources) != 1:
+        raise ValueError("Records must belong to one XNAS.ITCH source.")
 
     # Snapshot orders describe existing state, not new arrivals.
     snapshots = [
@@ -81,22 +94,15 @@ def classify_event(records: Sequence[db.MBOMsg]) -> list[Event]:
             "Mixed snapshot and incremental records are not supported yet."
         )
 
-    # Normalized records from one Nasdaq source message share a sequence.
-    keys = {
-        (
-            int(record.publisher_id),
-            int(record.instrument_id),
-            int(record.channel_id),
-            int(record.sequence),
-        )
-        for record in records
-    }
+    # Split consecutive messages without sorting or merging separate runs.
+    events: list[Event] = []
+    for _, message in groupby(records, key=lambda record: int(record.sequence)):
+        events.extend(_classify_source_message(list(message)))
+    return events
 
-    if len(keys) != 1:
-        raise ValueError(
-            "Records must belong to one XNAS.ITCH source message."
-        )
 
+def _classify_source_message(records: Sequence[db.MBOMsg]) -> list[Event]:
+    """Classify one sequence run; F_LAST is checked on its enclosing group."""
     actions = "".join(str(record.action) for record in records)
 
     if actions == "A":
