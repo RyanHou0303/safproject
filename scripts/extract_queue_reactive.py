@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Replay instrument-days and write queue-reactive state exposure and counts.
+
+One replay pass per day feeds both ``analyze_steps`` (the Poisson pipeline's
+quality checks and observation mask) and ``QueueStateAccumulator``. The day
+fails unless total state exposure equals the pipeline's valid exposure.
+
+Outputs, per day, under <out-root>/<SYMBOL>_<date>/:
+  queue_reactive.npz   exposure_ns[bins, spread, bid, ask], counts[..., stream],
+                       size_sum, event_count, size_edges, streams, spread_labels
+  qr_summary.json      window, totals, and the exposure cross-check
+
+Run from the repository root:
+    .venv/bin/python scripts/extract_queue_reactive.py --symbol SPY --all --jobs 4
+    .venv/bin/python scripts/extract_queue_reactive.py --symbol SPY 2026-10-27 2026-10-28
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import multiprocessing
+import sys
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from contextlib import closing
+from pathlib import Path
+from time import monotonic
+from types import SimpleNamespace
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from replay_poisson_day import analyze_steps, resolve_session  # noqa: E402
+from saf.config import load_config  # noqa: E402
+from saf.data.binning import _to_ns  # noqa: E402
+from saf.data.ingest import iter_mbo  # noqa: E402
+from saf.data.queue_state import QR_STREAMS, QueueStateAccumulator  # noqa: E402
+from saf.data.replay import replay_records  # noqa: E402
+
+DEFAULT_SESSIONS = ROOT / "data/metadata/databento/SPY_MBO_20261016_20261127/sessions.csv"
+
+
+def run_day(symbol: str, date: str, sessions: Path, out_root: Path, bin_minutes: int) -> str:
+    config = load_config(ROOT / "configs/project.yaml")
+    args = SimpleNamespace(date=date, symbol=symbol, sessions=sessions, start=None, end=None)
+    start, end = resolve_session(args, config)
+    path = ROOT / "data/raw" / config["data"]["dataset"] / symbol / f"xnas-itch-{date.replace('-', '')}.mbo.dbn.zst"
+    out = out_root / f"{symbol}_{date}"
+    out.mkdir(parents=True, exist_ok=True)
+
+    t0 = monotonic()
+    acc = QueueStateAccumulator(_to_ns(start), _to_ns(end), bin_seconds=bin_minutes * 60)
+    with closing(iter_mbo(path)) as records, closing(replay_records(records)) as steps:
+        result = analyze_steps(acc.tap(steps), start=start, end=end, bin_minutes=bin_minutes)
+    acc.finish()
+
+    state_seconds = acc.exposure_ns.sum() / 1e9
+    pipeline_seconds = result.summary["valid_exposure_seconds"]
+    if abs(state_seconds - pipeline_seconds) > 1e-6:
+        raise ValueError(f"{symbol} {date}: state exposure {state_seconds} s != pipeline {pipeline_seconds} s")
+
+    np.savez_compressed(out / "queue_reactive.npz", **acc.arrays())
+    summary = dict(
+        symbol=symbol, trading_date=date, input_file=str(path),
+        analysis_start=start.isoformat(), analysis_end=end.isoformat(), bin_minutes=bin_minutes,
+        state_exposure_seconds=state_seconds, pipeline_valid_exposure_seconds=pipeline_seconds,
+        counts_at_best=dict(zip(QR_STREAMS, map(int, acc.event_count))),
+        avg_event_shares=dict(zip(QR_STREAMS, (acc.size_sum / np.maximum(acc.event_count, 1)).round(2).tolist())),
+        pipeline_counts_all_levels=result.summary["counts"],
+        elapsed_seconds=monotonic() - t0,
+    )
+    (out / "qr_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    return f"{symbol} {date}: {summary['elapsed_seconds']:.0f}s, exposure {state_seconds:,.0f}s, " \
+           f"best-quote arrivals {int(acc.event_count.sum()):,}"
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("dates", nargs="*", help="Trading dates, YYYY-MM-DD")
+    p.add_argument("--all", action="store_true", help="Every date for the symbol in the sessions file")
+    p.add_argument("--symbol", default="SPY")
+    p.add_argument("--sessions", type=Path, default=DEFAULT_SESSIONS)
+    p.add_argument("--out-root", type=Path, default=ROOT / "data/processed/spy_30d")
+    p.add_argument("--bin-minutes", type=int, default=15)
+    p.add_argument("--jobs", type=int, default=1)
+    p.add_argument("--skip-existing", action="store_true")
+    args = p.parse_args()
+
+    dates = list(args.dates)
+    if args.all:
+        with args.sessions.open(newline="") as fh:
+            dates += [r["trading_date"] for r in csv.DictReader(fh) if r["symbol"] == args.symbol]
+    if not dates:
+        p.error("Give dates or --all.")
+    if args.skip_existing:
+        dates = [d for d in dates if not (args.out_root / f"{args.symbol}_{d}" / "queue_reactive.npz").exists()]
+    # Largest files first so the long days do not finish last.
+    raw = ROOT / "data/raw/XNAS.ITCH" / args.symbol
+    dates.sort(key=lambda d: -(raw / f"xnas-itch-{d.replace('-', '')}.mbo.dbn.zst").stat().st_size)
+
+    failed = []
+    with ProcessPoolExecutor(max_workers=args.jobs, mp_context=multiprocessing.get_context("spawn")) as pool:
+        futs = {pool.submit(run_day, args.symbol, d, args.sessions, args.out_root, args.bin_minutes): d
+                for d in dates}
+        for f in as_completed(futs):
+            try:
+                print(f.result(), flush=True)
+            except Exception as exc:  # report every failed day, then exit non-zero
+                failed.append(futs[f])
+                print(f"FAILED {args.symbol} {futs[f]}: {exc!r}", flush=True)
+    if failed:
+        sys.exit(f"{len(failed)} day(s) failed: {sorted(failed)}")
+
+
+if __name__ == "__main__":
+    main()
