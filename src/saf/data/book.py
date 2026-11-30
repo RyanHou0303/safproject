@@ -96,18 +96,22 @@ class OrderBook:
         if not int(record.flags) & F_LAST:
             return None
 
+        return self.quote()
+
+    def quote(self) -> dict[str, int] | None:
+        """Read current levels; only F_LAST states are public completed quotes.
+
+        Replay may also use this internally before a complete Nasdaq source
+        message, to derive its pre-message reference without a stale group quote.
+        """
         if not self.bids or not self.asks:
             return None
 
         best_bid = max(self.bids)
         best_ask = min(self.asks)
-
-
-
-
         return {
-                "bid_price": best_bid,
-                "bid_size": self.bids[best_bid],
-                "ask_price": best_ask,
-                "ask_size": self.asks[best_ask],
-            }
+            "bid_price": best_bid,
+            "bid_size": self.bids[best_bid],
+            "ask_price": best_ask,
+            "ask_size": self.asks[best_ask],
+        }

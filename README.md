@@ -4,6 +4,7 @@ This project studies whether clustered order arrivals improve prediction of the 
 
 We will reconstruct Nasdaq limit order books, study limit-order placement distances, and compare a Poisson queueing model, a queue-reactive model, and a Hawkes-driven model. A queue-imbalance logistic regression will serve as a predictive benchmark.
 
+**Current status (November 30, 2026):** prototype modules exist for local MBO ingestion, order-book replay, six-stream event classification, basic features, next-mid-price-move labels, a logistic benchmark, Poisson rate estimation, configurable time-bin counts, and counts conditional on pre-event queue sizes. The synthetic test suite has **81 passing tests**. A one-day streaming replay/Poisson pipeline computes valid exposure, event counts, share quantities, mean event sizes, and descriptive comparison plots. Placement scripts compare event and share weights, fit discrete tails, and cross-check ordinary-add references against a separate order-ID ledger; see the [placement findings](#spy-placement-findings-october-27-2026) and figures below. Classification supports multiple source-message sequences within one `F_LAST` group. We are preparing the queue-reactive model: state-conditioned counts exist, but state exposure and conditional rate estimation are not implemented. Validation against independent provider quotes, Parquet output, Hawkes models, and the shared simulator remain pending. The research scope and December 1 checkpoint come from `proposal_v2.pdf`; the sections below distinguish current prototypes from the remaining implementation plan.
 **Current status (November 29, 2026):** prototype modules exist for local MBO ingestion, order-book replay, six-stream event classification, basic features, next-mid-price-move labels, a logistic benchmark, Poisson rate estimation, configurable time-bin counts, and counts conditional on pre-event queue sizes. The synthetic test suite has **80 passing tests**. A one-day streaming replay/Poisson pipeline now computes valid exposure and produces descriptive comparison plots; see below. Classification supports multiple source-message sequences within one `F_LAST` group. Queue-reactive rates are implemented: a streaming pass records state exposure and best-quote arrival counts per (spread group, best-bid size, best-ask size) state, and `models/queue_reactive.py` fits `count / state exposure seconds` with sparse-state fallback and a held-out evaluation. A multivariate Hawkes model (`models/hawkes.py`, sum-of-exponentials kernels, time-of-day baseline, instrument × stream dimensions) fits on the event logs with validation-selected decays and time-rescaling diagnostics. All three arrival models and the logistic benchmark have been fitted on a 30-day SPY sample and scored on held-out validation days (see [SPY 30-day results](#spy-30-day-results-training-and-validation-days)). Independent reconstruction validation, the shared simulator, and simulated next-move forecasts remain pending. The research scope and December 1 checkpoint come from `proposal_v2.pdf`; the sections below distinguish current prototypes from the remaining implementation plan.
 
 **Start here:** [Code guide: inputs, outputs, and key classes](docs/code_examples.md). It explains `Order`, `OrderBook`, `Event`, `ReplayStep`, `Label`, `PoissonBin`, and `QueueState`, with one runnable synthetic example connecting the implemented modules. No market-data download is needed.
@@ -19,14 +20,17 @@ The script discovers the local DBN file, replays from its initial snapshot for b
 
 Rates count arrivals at **all price levels**, including both replacement legs, rather than shares or raw `T/F/C` rows. A group's arrivals require a valid pre-group quote (positive bid/ask sizes and prices, with bid below ask). Exposure is the time for which the post-group quote remains valid, including time with no arrivals. Both are clipped to the same analysis window; the input must reach its end. This is a group-level observation mask, not intermediate state conditioning within a multi-message `F_LAST` group.
 
+Share quantities are accumulated separately using the **same event selection, validity mask, and time boundaries**. Each arrival contributes its `Event.record.size` once. An execution uses the fill quantity, with no second cancellation quantity from its linked `C`; replacements keep the old cancellation quantity and new addition quantity in their respective streams. Counts still fit the Poisson event rate; share flows and mean event sizes are additional descriptive statistics.
+
 Outputs under `artifacts/poisson/SPY_2026-10-27/`:
 
-- `summary.json`: six constant session rates, counts, coverage, observation policy, and source metadata.
-- `time_bins.json`: six counts, valid seconds, fitted rates, and one-second Fano factors per time bin.
-- `one_second_counts.npz`: six one-second count series and exposure in nanoseconds; partial seconds remain identifiable.
+- `summary.json`: six constant session event rates, counts, cumulative shares, shares/second, mean shares/event, coverage, observation policy, and source metadata. Excluded counts and quantities are also retained.
+- `time_bins.json`: six counts, valid seconds, fitted event rates, share quantities/rates, mean event sizes, and one-second count Fano factors per time bin.
+- `one_second_counts.npz`: six one-second count series (`counts`), share-quantity series (`shares`), and exposure in nanoseconds; partial seconds remain identifiable.
 - `lambda_comparison.png`: time-bin rates against the constant session rate.
 - `count_distribution.png`: empirical one-second count distributions against a constant Poisson and a mixture fitted within time bins, using fully observed seconds.
 - `dispersion.png`: within-bin variance/mean of fully observed one-second counts, with a Poisson reference of 1.
+- `share_flow_comparison.png`: time-bin share flows against constant session share flows, measured in shares per valid second.
 
 These are **same-day descriptive fits**, not held-out forecast scores. Overdispersion alone does not establish Hawkes excitation. The pipeline fails on reconstruction/classification errors, source mixing, receive-time regression, or incremental bad-book/bad-receive-time flags. Pre-window clear-book markers with synthetic receive times are still applied. Completing a replay is not an independent comparison against provider best quotes.
 
@@ -100,7 +104,150 @@ For each event stream and 15-minute window, this figure computes **sample varian
 
 The observed overdispersion remains after dividing the day into 15-minute windows. This identifies a limitation of the simple within-window Poisson baseline, not a reason to abandon any of the six event types. Finer time variation, batched activity, state dependence, and event dependence are possible contributors; these plots alone do not identify their causes or prove Hawkes self-excitation. Marginal count distributions also do not test independent increments or cross-stream dependence. No out-of-sample predictive improvement is established here.
 
-The committed [aggregate summary](docs/figures/poisson/SPY_2026-10-27/summary.json) and [time-bin results](docs/figures/poisson/SPY_2026-10-27/time_bins.json) accompany this frozen figure snapshot. Raw DBN files and the full generated artifact directory remain local. Before using these fitted rates in a best-queue price simulator, agree on the eligible price levels, price-improving additions, replacement policy, and event-size treatment; the current all-level counts are a descriptive baseline.
+#### Figure 4: share quantities alongside event counts
+
+![Six SPY share-flow rates by 15-minute window, compared with constant share flows over the six-hour research window](docs/figures/poisson/SPY_2026-10-27/share_flow_comparison.png)
+
+Each panel now measures **shares per valid second**, rather than events per second. For each stream and window, the additional fields are:
+
+```text
+shares = sum of the sizes of eligible classified events
+shares_per_second = shares / valid exposure seconds
+mean_event_size_shares = shares / arrival count
+```
+
+For the same sample, `shares_per_second = lambda * mean_event_size_shares` when the arrival count is positive. An observed stream with no arrivals has zero share flow and an undefined mean event size (`null`). Zero exposure produces an undefined share rate (`null`).
+
+The six-hour SPY example gives:
+
+| Stream | Cumulative shares | Shares/second | Mean shares/event |
+| --- | ---: | ---: | ---: |
+| `bid_add` | 161,251,705 | 7,465.36 | 84.20 |
+| `ask_add` | 165,159,157 | 7,646.26 | 86.22 |
+| `bid_execution` | 1,089,529 | 50.44 | 46.94 |
+| `ask_execution` | 1,253,730 | 58.04 | 56.01 |
+| `bid_cancel` | 160,159,315 | 7,414.78 | 84.37 |
+| `ask_cancel` | 163,898,082 | 7,587.87 | 86.32 |
+
+These are **cumulative share quantities attached to operations**, not current queue depth or unique shares. Repeated posting, cancellation, and replacement can repeatedly count the same economic quantity; addition shares are not traded volume. Execution quantities refer only to the displayed resting-order fills in the six streams. Quantity totals also match the separate event-origin audit for this fully covered window.
+
+Poisson lambda remains an **event arrival rate**. We do not fit a Poisson distribution to individual shares or assume that shares arrive independently. A model of cumulative share volume would additionally need a model for event sizes (the marks attached to arrivals). Figures 2 and 3 continue to use event counts, and this quantity extension does not change their meaning.
+
+The [aggregate summary](docs/figures/poisson/SPY_2026-10-27/summary.json) and [time-bin results](docs/figures/poisson/SPY_2026-10-27/time_bins.json) accompany this figure snapshot. Raw DBN files and the full generated artifact directory remain local. Before using these fitted rates in a best-queue price simulator, agree on the eligible price levels, price-improving additions, replacement policy, and event-size treatment; the current all-level counts are a descriptive baseline.
+
+### Placement-distance preview
+
+```bash
+.venv/bin/python scripts/placement_distance.py --date 2026-10-27 --symbol SPY
+```
+
+This compact script reuses ingestion, classification, and replay. For each eligible addition it computes `best_bid_before - price` on the bid side and `price - best_ask_before` on the ask side. The default unit is **USD**, not seconds. Optional `--tick-size 0.01` converts to ticks only when all observed distances align with that caller-supplied price grid; the script does not infer or verify the venue's regulatory tick size. Session/input/output overrides match the Poisson script.
+
+Replay's opt-in `capture_event_quotes=True` derives a reference before each complete native Nasdaq source message in original record order, including earlier source-message updates inside the same `F_LAST` group. A replacement addition uses the quote before its entire `C/A` message. Public `ReplayStep.quote_before` and `quote_after` retain their group-level meanings. These intermediate references are reconstructed source-message states, not additional provider-confirmed `F_LAST` quotes. Invalid references are excluded and counted; snapshots are not placement samples.
+
+Outputs under `artifacts/placement/SPY_2026-10-27/`:
+
+- `placement_distance.png`: ordinary/replacement rows, with signed placement frequencies on the left and positive-distance conditional CCDFs on the right. Bid/ask are overlaid. Left panels show central observations with displayed mass annotated; right panels retain the full positive tail.
+- `summary.json`: counts of improving (`distance < 0`), at-best (`distance = 0`), and deeper (`distance > 0`) additions, plus exclusions and the reference policy.
+- `distance_histogram.json`: exact distance frequencies in integer `1e-9 USD` units for subsequent fitting. Each addition contributes one observation, regardless of its share size or order lifetime.
+
+For added share quantities, run:
+
+```bash
+.venv/bin/python scripts/placement_distance.py --date 2026-10-27 --symbol SPY --weighting shares
+```
+
+This writes a separate preview under `artifacts/placement/SPY_2026-10-27/shares/`. Each eligible addition contributes its full `size`, so the left panels show added shares at each distance and the right panels show the fraction of positive-distance added shares at or beyond each distance. The central plotted range is selected by share mass. Summaries, exclusions, and histogram weights are in shares. Ordinary and replacement additions remain separate; replacement weights use the full new size, including re-posted shares. These are cumulative added quantities, not resting depth or unique shares. Existing event-weighted outputs and tail fits are preserved; this command performs no fitting.
+
+This script is a distribution preview; tail fitting is a separate step below. Cross-instrument analysis and formal goodness-of-fit testing remain pending.
+
+To audit ordinary-add placements, run `.venv/bin/python scripts/audit_placement.py --date 2026-10-27`. A separate order-ID ledger maintains live-order counts by price and uses heaps to obtain pre-message best prices. It checks all eligible ordinary additions against replay references and compares the recomputed event/share histograms with the saved results. `ordinary_add_audit.json` also summarizes the $0.35–$0.45 and $1.90–$2.10 bands, with raw-message examples and supporting resting orders. This checks implementation consistency on the same feed; it does not replace validation against independent vendor quotes or identify traders behind different order IDs.
+
+### Event-weighted placement-tail MLE
+
+```bash
+.venv/bin/python scripts/fit_placement_tails.py --date 2026-10-27
+```
+
+This script reads `distance_histogram.json` without replaying the book. It fits ordinary `bid_add` and `ask_add` separately, with **one observation per addition**, not share weights. The default `--price-step 0.01` is an explicitly checked USD measurement grid, not an inferred regulatory tick. Positive distances must align exactly; no rounding is applied.
+
+To fit the added-share histogram instead, run `.venv/bin/python scripts/fit_placement_tails.py --date 2026-10-27 --weighting shares --power-law-only`. This maximizes `sum(added_shares_at_distance * log(model_probability))`, reads and writes under `shares/`, and labels plots and totals in shares. Share plots show the full observed positive-distance CCDF, with the fitted curve beginning at its selected cutoff. Histogram metadata must match `--weighting`. `--min-tail` is a threshold on total histogram weight: events in the default mode, added shares in share mode. Shares from one addition are not independent observations; the fit is a descriptive share-weighted likelihood, with no independence-based uncertainty estimates. Omit `--power-law-only` to retain the alternative models. To compare both sides over all positive distances, add `--xmin 0.01 --output-dir artifacts/placement/SPY_2026-10-27/shares/xmin_001`.
+
+For each observed candidate cutoff with at least `--min-tail 1000` total histogram weight and two distinct distances, it computes the discrete power-law MLE and KS discrepancy. It selects the cutoff with minimum KS, excluding numerical-boundary fits. Unless `--power-law-only` is supplied, at that same cutoff and on exactly the same observations it fits a discrete exponential (shifted geometric) and a rounded lognormal conditional on the cutoff. The likelihood sums each distance's log probability times its histogram weight, without expanding millions of rows. Optional `--xmin 0.50` fixes the cutoff for a sensitivity check; `--groups` can select other stored groups, including replacements.
+
+Outputs alongside the histogram:
+
+- `tail_fit.png`: Bid/Ask CCDFs with fitted models. The curves retain the preview's `P(D >= d | D > 0)` normalization: conditional model tails are multiplied by the observed weighted fraction above the cutoff. Event plots zoom to the fitted tail; share plots retain the full observed positive-distance range. Predictions below the empirical plotting floor are clipped.
+- `tail_fit.json`: cutoff scan, tail count/fraction, parameters, log likelihood, KS, AIC/delta-AIC, and raw log-likelihood differences relative to the power law (positive means the alternative scores higher). Numerical parameter limits and boundary flags are recorded. Large-sigma lognormal fits can be nearly power-law shaped; the corresponding flag diagnoses weak shape identification, not significance.
+
+The SPY pilot selects a cutoff of **$0.38** on each side, retaining **495,635 Bid** and **495,057 Ask** ordinary additions. Estimated discrete power-law exponents are about **11.97** and **12.08**, with KS discrepancies around **0.16**. This cutoff lies near a dense placement cluster. These estimates are a likelihood compromise over that selected sample, not evidence of a well-fitting power-law tail. The lognormal is flagged as near its power-law-shaped limit. AIC is a same-sample, cutoff-conditional comparison; it does not account for cutoff-search uncertainty or order-flow dependence. Bootstrap goodness-of-fit p-values, confidence intervals, dependence-aware uncertainty, held-out confirmation, and cross-instrument stability have not been implemented.
+
+### SPY placement findings: October 27, 2026
+
+The following snapshots use the same **09:45–15:45 New York window, XNAS.ITCH venue, `ts_recv` clock, and pre-source-message references** described above. Distance is measured in USD from the same-side best quote before the arriving message. Negative distances improve the best price, zero joins it, and positive distances enter deeper in the book. Ordinary additions exclude recognized same-message `C/A` replacements; replacement additions are shown separately.
+
+| Addition group | Events | Cumulative added shares |
+| --- | ---: | ---: |
+| Ordinary bid | 1,373,030 | 126,883,161 |
+| Ordinary ask | 1,390,101 | 131,478,442 |
+| Replacement bid | 541,965 | 34,368,544 |
+| Replacement ask | 525,465 | 33,680,715 |
+
+These are arrival operations and their sizes. Replacements contribute their full new size, including re-posted shares. Neither column measures unique economic orders or time-averaged resting depth. See the [event summary](docs/figures/placement/SPY_2026-10-27/event_summary.json) and [share summary](docs/figures/placement/SPY_2026-10-27/share_summary.json).
+
+#### Placement figure 1: where additions arrive, weighted by events
+
+![Event-weighted SPY placement distances: ordinary additions above, replacement additions below; signed frequencies on the left and positive-distance cumulative tails on the right](docs/figures/placement/SPY_2026-10-27/placement_event_weighted.png)
+
+Each addition contributes one observation. The left panels show fractions of additions at each signed distance; the right panels show `P(D >= d | D > 0)`. Ordinary additions concentrate at the best quote and around **$0.38–$0.43** behind it. Replacement additions have pronounced concentrations near **$7, $19, $23, and $30–$31**. Replacement distance is the new price's distance from the best quote, not the size of the price change from the old order.
+
+#### Placement figure 2: where added shares arrive
+
+![Share-weighted SPY placement distances: added shares at each distance on the left, and the fraction of positive-distance added shares at or beyond each distance on the right](docs/figures/placement/SPY_2026-10-27/placement_share_weighted.png)
+
+Each addition now contributes its share size. The left panels display **actual cumulative added shares per distance**; the right panels normalize by all added shares at positive distances. The left-panel ranges in both figures are chosen to show approximately the central 99% of the respective weight, so they can differ between events and shares. Displayed mass is annotated; the right panels retain the complete positive tail.
+
+The raw-message audit explains two interesting features:
+
+- **A persistent 40-share concentration:** the inclusive **$0.35–$0.45** band contains **501,154 ordinary bid additions** and **505,316 ordinary ask additions**. Exactly 40 shares account for **99.25%** of those bid events and **97.23%** of those ask events. Both sides have arrivals in this band in every one of the window's **360 one-minute intervals**. The pattern has regular order sizes and persists through the window; the data does not identify its trader or strategy.
+- **A much larger size around $2:** the inclusive **$1.90–$2.10** band contains only **2,794 bid events** and **3,006 ask events**, but contributes **5,903,454 bid shares** and **6,391,883 ask shares**. Mean sizes are **2,112.90** and **2,126.37 shares**, with 2,000- and 4,000-share orders accounting for most events. This band becomes more prominent under share weighting.
+
+For example, a 40-share bid arrived at **$767.37** when the pre-message best bid was **$767.77**, giving distance **$0.40**. A separate 2,000-share bid at **$765.60**, against a best bid of **$767.67**, gives **$2.07**. These examples and the resting orders supporting their reference quotes are retained in the [ordinary-add audit](docs/figures/placement/SPY_2026-10-27/ordinary_add_audit.json).
+
+The audit checked **all 2,763,131 ordinary additions** using a separate live-order ledger with a different method for obtaining best prices. It found **zero reference/classification discrepancies**, and its recomputed event and share histograms exactly matched the saved results. This supports implementation consistency on the raw feed. It does not independently validate that feed's quotes or establish why the concentrations arise. All order IDs within each inspected band were distinct; distinct IDs do not identify distinct traders or independent decisions.
+
+#### Placement figure 3: event-weighted tail fits
+
+![Event-weighted ordinary SPY addition tails compared with discrete power-law, exponential, and rounded-lognormal maximum-likelihood fits](docs/figures/placement/SPY_2026-10-27/tail_event_weighted.png)
+
+Each side's three models use the same tail selected by minimum power-law KS, starting at **$0.38**. The power-law and lognormal curves nearly overlap, while neither reproduces the observed distant-tail structure. The dense near-cutoff cluster dominates this fit. A minimum KS or the lowest AIC among alternatives does not establish an adequate power-law description. [Fit results](docs/figures/placement/SPY_2026-10-27/event_tail_fit.json) and [left-cutoff sensitivity plot](docs/figures/placement/SPY_2026-10-27/tail_event_cutoff_sensitivity.png) accompany the snapshot; moving the tested event-weighted cutoffs left did not reduce KS.
+
+#### Placement figure 4: share-weighted power law from one cent
+
+![Share-weighted SPY ordinary-addition distributions and power-law MLE fits, both starting at a fixed distance of one cent](docs/figures/placement/SPY_2026-10-27/tail_share_weighted_xmin_001.png)
+
+The weighted objective is `sum(added_shares_at_distance * log(model_probability))`, with **$0.01 fixed as the cutoff on both sides**. Black is the observed share-weighted CCDF; blue is the fitted power law.
+
+| Ordinary side | Probability-mass exponent alpha | Share-weighted KS |
+| --- | ---: | ---: |
+| Bid | 1.424 | 0.121 |
+| Ask | 1.418 | 0.143 |
+
+The fitted curves substantially overestimate added-share mass at distant prices and do not reproduce the steps. Here `alpha` describes `p(d) proportional to d^(-alpha)` on the discrete price grid; its asymptotic CCDF exponent is `alpha - 1`. It should not be compared directly with a paper's CCDF exponent. Shares within an order are not independent observations, and this fit has no independence-based uncertainty estimates. [Fixed-cutoff results](docs/figures/placement/SPY_2026-10-27/share_tail_fit_xmin_001.json).
+
+#### Placement figure 5: automatic share-weighted cutoff selection
+
+![Full observed share-weighted SPY ordinary-addition distributions, with power-law fits beginning at their automatically selected cutoffs](docs/figures/placement/SPY_2026-10-27/tail_share_weighted_auto.png)
+
+Minimum weighted KS selects **$0.01 for bid** and **$2.05 for ask**. The ask fit has `alpha = 1.894` and `KS = 0.134`, but uses only **224,280 shares, or 0.26% of positive-distance ask share flow**, from **1,241 additions**. Its score describes this selected tail, not the whole ask distribution. KS values under different weights or cutoffs refer to different target distributions and are not directly a measure of improvement over the event-weighted fit. [Automatic-cutoff results](docs/figures/placement/SPY_2026-10-27/share_tail_fit_auto.json).
+
+#### Placement figure 6: replacement share-weighted tails
+
+![Share-weighted SPY replacement-addition distributions and their automatically selected power-law tail fits](docs/figures/placement/SPY_2026-10-27/tail_replacement_share_weighted.png)
+
+Selected cutoffs are **$19.06 bid** and **$19.10 ask**, with exponents **3.814** and **3.795** and KS discrepancies **0.401** and **0.398**. A single power law also leaves large discrepancies for these concentrated replacement distributions. Their fitted ranges and quantities are recorded in the [replacement fit results](docs/figures/placement/SPY_2026-10-27/replacement_share_tail_fit.json).
+
+These one-day results distinguish **order placement**, **added share flow**, and **resting book shape**. CFM's [Potters–Bouchaud study](https://www.cfm.com/wp-content/uploads/2022/12/199-2002-more-statistical-properties-of-order-books-and-price-impact.pdf) studies SPY/QQQ/MSFT incoming-order distances in Figure 1 and average resting depth in Figure 2; the latter is not our cumulative added-share histogram. The [Bouchaud–Mezard–Potters study](https://www.cfm.com/wp-content/uploads/2022/12/255-2002-statistical-propertes-of-stock-order-books-empiricals-results-and-model.pdf) separately analyzes order frequencies and size conditional on distance, and uses a shifted power-law form for placement. Our current pure-power-law fits do not reproduce all those definitions or establish or rule out power-law behavior across days. Independent quote checks, multi-day stability, and shifted/truncated alternatives remain follow-up work.
 
 ### SPY 30-day results (training and validation days)
 
@@ -146,19 +293,14 @@ Hawkes counts events after the tie policy (25.26M validation events) and queue-r
 | Basic order book | `src/saf/data/book.py` stores current resting orders by ID and aggregates displayed size by price in `bids` and `asks`. It handles additions, reductions, modifications, and resets. A quote is returned only at `F_LAST` with both sides present. Orders remain until their size reaches zero or the book is cleared. Explicit FIFO queue positions are not implemented. |
 | Event classification | `src/saf/data/events.py` splits each complete `F_LAST` group into consecutive source-message sequence runs and converts them into six event streams. `T -> F -> C` and `F -> C` produce one execution, using the resting side from `F`. Replacements produce marked cancel/add legs only within the same source message. Snapshot-only groups produce no arrival events; mixed snapshot/incremental groups currently raise an error. |
 | Replay orchestration | `src/saf/data/replay.py` maintains separate books and pending message lists for each `(publisher_id, instrument_id, channel_id)`. Every record reaches the book. At `F_LAST`, it classifies the group, clears that group's pending buffer, and yields a `ReplayStep` with raw records, classified events, and before/after quotes. It preserves input order and rejects unfinished groups at end of input. |
-| Basic features | `src/saf/features.py` calculates best bid/ask sizes, spread and mid-price in dollars, and queue imbalance from one quote. Placement distances, time-of-day features, and liquidity regimes remain to be added. |
+| Basic features | `src/saf/features.py` calculates best bid/ask sizes, spread and mid-price in dollars, and queue imbalance from one quote. Placement scripts extract pre-source-message distances with event/share weights, fit initial tails, and audit ordinary-add references against a separate live-order ledger. Time-of-day features, liquidity regimes, and formal tail validation remain to be added. |
 | Labels | `src/saf/labels.py` assigns `y_up=1` for the next upward mid-price change, `0` for downward, and `None` when no usable outcome is observed. It also records `next_move_index`. Unchanged prices are skipped, and `None` quotes break valid intervals. Callers must supply one instrument/source/day at a time. |
 | Logistic benchmark | `src/saf/models/imbalance.py` provides `fit_imbalance()` and `predict_up()`. It uses imbalance as its only predictor, skips missing training rows, and returns upward probabilities while preserving missing-row positions. Training-date selection and per-asset grouping belong to the caller. The runnable example uses synthetic quotes. |
 | Poisson fitting core | `src/saf/models/poisson.py` estimates six rates per supplied time bin as event count divided by valid exposure seconds. It accepts already aggregated counts and exposure, retains both in the output, and distinguishes an observed zero count from zero exposure. Its runnable example uses manual synthetic counts. |
 | Time-bin counts | `src/saf/data/binning.py` provides `bin_event_stream()`: classified events plus explicit timezone-aware start/end times produce six counts per time bin. Default width is 15 minutes; `bin_minutes` is configurable. Bins use `[left, right)`, preserve empty bins, and use `ts_recv` by default. It counts arrivals, not shares, and does not calculate valid exposure. |
 | State-conditioned counts | `src/saf/data/state_events.py` provides `bin_events_by_state()`: replay steps produce `time bin -> (best bid shares, best ask shares) -> six counts`. It uses `quote_before`, skips missing pre-event quotes, and reuses `bin_event_stream()` for each state. States are exact share-size pairs, with no small/medium/large grouping. It buffers events in memory and is currently a small-sample prototype. |
-| State exposure | `src/saf/data/queue_state.py` provides `QueueStateAccumulator`, which taps the replay stream and records exposure (ns) and arrivals at the best quote by 15-minute bin × spread group (1/2/3+ ticks) × best-bid size × best-ask size, on a fine logarithmic share grid. It uses the Poisson pipeline's observation mask: exposure follows the post-group quote, arrivals the pre-group quote. Eight streams: join, execution, cancel, and price-improving add, per side. `scripts/process_days.py` runs it inside `analyze_steps` for one or many days in parallel. |
-| Event log (Hawkes input) | `src/saf/data/event_log.py` provides `EventLogger`, which writes one Parquet row per eligible event in the analysis window (same mask as the counts): `ts_recv`, F_LAST `group` (ties share it), six-stream and best-quote stream codes, signed distance from the pre-event best, size, replacement flag, and the pre-event spread and best sizes. It also records valid-observation intervals for the likelihood. Rows are written in chunks, so memory stays flat. **Tie policy (decided 2026-11-29):** Hawkes inputs keep one event per (F_LAST group, stream), merging same-stream events in a group into one with summed size and a merge count; `load_hawkes_events()` applies it and the raw rows stay unchanged. Different streams in one group stay separate, so an event may excite only strictly later events. |
-| Day grid and placement | `src/saf/data/day_grid.py` provides `GridTap`, which taps the replay stream and records the quote prevailing at each 1-second grid time, the direction and delay of the next mid-price change (with censoring), per-second arrivals at the best quote, and the signed placement distance of every eligible addition. It uses the same observation mask as the counts. |
-| Day processing | `scripts/process_days.py` replays each day once and writes every per-day input of the analysis notebook: `summary.json`, `time_bins.json`, `seconds.npz`, `grid.npz`, `placement.npz`, `queue_reactive.npz`, `events.parquet`, `events_meta.json`, and `process_summary.json`. A day fails unless state exposure and logged valid intervals equal the pipeline's valid exposure, logged six-stream counts equal the pipeline's counts, and logged best-quote counts and the grid's best-quote counts equal the queue-reactive counts. |
-| Queue-reactive fitting | `src/saf/models/queue_reactive.py` loads and sums days, picks coarse size buckets with equal training exposure, fits `lambda = count / state exposure seconds` (states under a minimum exposure fall back to their spread group's pooled rate), and scores held-out days by Poisson log-likelihood against constant, time-of-day, and queue-reactive × time-of-day baselines. The analysis lives in `notebooks/01_spy_30d_analysis.ipynb`. |
-| Hawkes model | `src/saf/models/hawkes.py`: dimensions are (instrument, stream) pairs, so one or several instruments fit jointly; `load_session()` merges instruments for a date and intersects their valid intervals. Intensity `mu[i, tod bin] + sum_jk alpha_ijk beta_k exp(-beta_k (t - s))` with fixed decay sets; `alpha` is the kernel integral (branching ratio). Strictly causal (same-timestamp events do not excite each other); history resets at each valid interval. With decays fixed the likelihood is concave and separates by target, solved with EM + L-BFGS-B under nonnegativity; the event term uses a stratified, inverse-probability-weighted sample per dimension, the compensator is exact. `evaluate()` gives exact held-out log-likelihood and time-rescaling residuals; `poisson_tod()` is the alpha = 0 special case; `simulate()` is Ogata thinning. Stability is reported (spectral radius), not enforced. |
-| Existing tests | **80 passing synthetic cases:** 3 book tests, 25 event tests, 6 replay tests, 7 binning cases, 9 pipeline cases, and 7 queue-reactive cases (state keys, exposure splitting, counting at the best, masks, rate fitting and fallback, bucketing, evaluation), and 9 event-log cases (columns and codes, chunked writes, agreement with queue-reactive counts, valid intervals across gaps, empty windows, tie collapsing, selection, day loading, ties split across Parquet row groups), and 11 Hawkes cases (excitation recursion vs. direct sums with ties and long gaps, log-likelihood and residuals vs. an independent quadrature computation, Poisson special case, interval intersection, recovery of simulated parameters, zero excitation on Poisson data, subsampled vs. full fits, decay subsets and save/load, multi-instrument loading), and 3 day-grid cases (grid quotes and censored labels, placement distances and best-quote counts that match the queue-reactive population, empty days). Pipeline coverage includes valid exposure, zero-count seconds, partial-second/bin boundaries, quality flags, early closes, and incomplete coverage. |
+| Queue-reactive fitting | **Preparation only.** Conditional counts are available. State dwell times, sparse-state handling, and `lambda = count / state exposure seconds` still need implementation; `models/queue_reactive.py` does not exist yet. |
+| Existing tests | **81 passing synthetic cases:** 3 book tests, 25 event tests, 6 replay tests, 7 binning cases, 13 Poisson pipeline cases, 10 placement-distance cases, 14 tail-fit cases, and 3 placement-audit cases. Placement tests cover share weighting, full replacement sizes, skipped quantities, and detection of incorrect pre-message quotes. Tail tests check discrete normalization, known-parameter recovery, shared support, cutoff weights, and invalid inputs. Pipeline coverage includes valid exposure, zero-count seconds, partial-second/bin boundaries, quality flags, early closes, incomplete coverage, variable event sizes, single-counted execution quantities, replacement quantities, and zero-exposure share rates. |
 
 Automated tests use hand-built messages or synthetic examples. The one-day pipeline provides real-data descriptive outputs, while independent reconstruction validation and held-out predictive evaluation remain pending. State-conditioned counting has been checked with the runnable example in the code guide, but has no dedicated test file. Features, labels, and model helpers also lack dedicated test files.
 

@@ -26,6 +26,30 @@
       "ask_execution": 6.008606053509761,
       "bid_cancel": 54.0726469159136,
       "ask_cancel": 55.88268957181415
+    },
+    "shares": {
+      "bid_add": 18844939,
+      "ask_add": 20481886,
+      "bid_execution": 92565,
+      "ask_execution": 92167,
+      "bid_cancel": 18778060,
+      "ask_cancel": 20404301
+    },
+    "shares_per_second": {
+      "bid_add": 20938.821111111112,
+      "ask_add": 22757.65111111111,
+      "bid_execution": 102.85,
+      "ask_execution": 102.40777777777778,
+      "bid_cancel": 20864.51111111111,
+      "ask_cancel": 22671.445555555554
+    },
+    "mean_event_size_shares": {
+      "bid_add": 90.25051363220582,
+      "ask_add": 91.51216177574436,
+      "bid_execution": 50.444141689373296,
+      "ask_execution": 64.67859649122806,
+      "bid_cancel": 90.51543211364283,
+      "ask_cancel": 91.57261209670543
     }
   },
   {
@@ -55,6 +79,30 @@
       "ask_execution": 7.6768702214838385,
       "bid_cancel": 47.16518337831154,
       "ask_cancel": 47.075632534373
+    },
+    "shares": {
+      "bid_add": 16759219,
+      "ask_add": 16179153,
+      "bid_execution": 74553,
+      "ask_execution": 63215,
+      "bid_cancel": 16663090,
+      "ask_cancel": 16094086
+    },
+    "shares_per_second": {
+      "bid_add": 18621.354444444445,
+      "ask_add": 17976.836666666666,
+      "bid_execution": 82.83666666666667,
+      "ask_execution": 70.2388888888889,
+      "bid_cancel": 18514.544444444444,
+      "ask_cancel": 17882.31777777778
+    },
+    "mean_event_size_shares": {
+      "bid_add": 91.615475865085,
+      "ask_add": 86.57926055942335,
+      "bid_execution": 59.12212529738303,
+      "ask_execution": 50.011867088607595,
+      "bid_cancel": 91.58160573350628,
+      "ask_cancel": 86.62980945204005
     }
   },
   {
@@ -84,6 +132,30 @@
       "ask_execution": 5.464739286137974,
       "bid_cancel": 53.14380441660628,
       "ask_cancel": 52.02449053160458
+    },
+    "shares": {
+      "bid_add": 12631847,
+      "ask_add": 12824886,
+      "bid_execution": 62458,
+      "ask_execution": 63296,
+      "bid_cancel": 12556680,
+      "ask_cancel": 12769796
+    },
+    "shares_per_second": {
+      "bid_add": 14035.385555555555,
+      "ask_add": 14249.873333333333,
+      "bid_execution": 69.39777777777778,
+      "ask_execution": 70.32888888888888,
+      "bid_cancel": 13951.866666666667,
+      "ask_cancel": 14188.662222222221
+    },
+    "mean_event_size_shares": {
+      "bid_add": 85.82000815272777,
+      "ask_add": 83.30606889294506,
+      "bid_execution": 57.83148148148148,
+      "ask_execution": 48.914992272024726,
+      "bid_cancel": 85.78842369916921,
+      "ask_cancel": 83.4354524665142
     }
   },
   {
@@ -113,6 +185,30 @@
       "ask_execution": 6.330021863373152,
       "bid_cancel": 59.553887568395595,
       "ask_cancel": 58.45109742532353
+    },
+    "shares": {
+      "bid_add": 16039196,
+      "ask_add": 14050259,
+      "bid_execution": 82956,
+      "ask_execution": 89091,
+      "bid_cancel": 15963262,
+      "ask_cancel": 13956929
+    },
+    "shares_per_second": {
+      "bid_add": 17821.32888888889,
+      "ask_add": 15611.398888888889,
+      "bid_execution": 92.17333333333333,
+      "ask_execution": 98.99,
+      "bid_cancel": 17736.957777777778,
+      "ask_cancel": 15507.698888888888
+    },
+    "mean_event_size_shares": {
+      "bid_add": 82.36802481435453,
+      "ask_add": 79.52781724221859,
+      "bid_execution": 50.094202898550726,
+      "ask_execution": 51.20172413793104,
+      "bid_cancel": 82.4604028163048,
+      "ask_cancel": 79.62874910854372
     }
   },
   {
@@ -142,6 +238,30 @@
       "ask_execution": 5.462023971703826,
       "bid_cancel": 56.63828523841161,
       "ask_cancel": 51.327972603541035
+    },
+    "shares": {
+      "bid_add": 10669601,
+      "ask_add": 9839534,
+      "bid_execution": 50089,
+      "ask_execution": 89702,
+      "bid_cancel": 10615389,
+      "ask_cancel": 9751255
+    },
+    "shares_per_second": {
+      "bid_add": 11855.112222222222,
+      "ask_add": 10932.815555555555,
+      "bid_execution": 55.654444444444444,
+      "ask_execution": 99.66888888888889,
+      "bid_cancel": 11794.876666666667,
+      "ask_cancel": 10834.727777777778
+    },
+    "mean_event_size_shares": {
+      "bid_add": 80.24549119297242,
+      "ask_add": 83.39082826947362,
+      "bid_execution": 46.81214953271028,
+      "ask_execution": 55.993757802746565,
+      "bid_cancel": 80.28337518151017,
+      "ask_cancel": 83.46390543686661
     }
   },
   {
@@ -171,6 +291,30 @@
       "ask_execution": 7.464056400872822,
       "bid_cancel": 69.81629711570942,
       "ask_cancel": 64.05230864569513
+    },
+    "shares": {
+      "bid_add": 10619719,
+      "ask_add": 10299923,
+      "bid_execution": 68255,
+      "ask_execution": 80217,
+      "bid_cancel": 10548992,
+      "ask_cancel": 10224241
+    },
+    "shares_per_second": {
+      "bid_add": 11799.687777777777,
+      "ask_add": 11444.358888888888,
+      "bid_execution": 75.83888888888889,
+      "ask_execution": 89.13,
+      "bid_cancel": 11721.102222222222,
+      "ask_cancel": 11360.267777777777
+    },
+    "mean_event_size_shares": {
+      "bid_add": 83.33570582188287,
+      "ask_add": 82.17914389436311,
+      "bid_execution": 42.132716049382715,
+      "ask_execution": 56.73055162659123,
+      "bid_cancel": 83.6531117173127,
+      "ask_cancel": 82.26050961051082
     }
   },
   {
@@ -200,6 +344,30 @@
       "ask_execution": 4.885416506651934,
       "bid_cancel": 51.4522842226074,
       "ask_cancel": 49.76010274478386
+    },
+    "shares": {
+      "bid_add": 6299871,
+      "ask_add": 6422877,
+      "bid_execution": 48184,
+      "ask_execution": 74863,
+      "bid_cancel": 6259466,
+      "ask_cancel": 6341003
+    },
+    "shares_per_second": {
+      "bid_add": 6999.856666666667,
+      "ask_add": 7136.53,
+      "bid_execution": 53.53777777777778,
+      "ask_execution": 83.18111111111111,
+      "bid_cancel": 6954.962222222222,
+      "ask_cancel": 7045.558888888889
+    },
+    "mean_event_size_shares": {
+      "bid_add": 79.39746174980465,
+      "ask_add": 84.29746827136351,
+      "bid_execution": 34.63982746225737,
+      "ask_execution": 60.814784727863525,
+      "bid_cancel": 79.97477896458322,
+      "ask_cancel": 84.27478004306106
     }
   },
   {
@@ -229,6 +397,30 @@
       "ask_execution": 4.650901934550484,
       "bid_cancel": 48.304713487270945,
       "ask_cancel": 41.63306005014067
+    },
+    "shares": {
+      "bid_add": 5320213,
+      "ask_add": 5519540,
+      "bid_execution": 38017,
+      "ask_execution": 42917,
+      "bid_cancel": 5274018,
+      "ask_cancel": 5484261
+    },
+    "shares_per_second": {
+      "bid_add": 5911.347777777778,
+      "ask_add": 6132.822222222222,
+      "bid_execution": 42.24111111111111,
+      "ask_execution": 47.68555555555555,
+      "bid_cancel": 5860.02,
+      "ask_cancel": 6093.623333333333
+    },
+    "mean_event_size_shares": {
+      "bid_add": 78.04102857478144,
+      "ask_add": 83.97930772156714,
+      "bid_execution": 46.249391727493915,
+      "ask_execution": 50.01981351981352,
+      "bid_cancel": 78.0746102944442,
+      "ask_cancel": 84.2022508137321
     }
   },
   {
@@ -258,6 +450,30 @@
       "ask_execution": 4.360159627535772,
       "bid_cancel": 43.57071883229399,
       "ask_cancel": 49.890607714261414
+    },
+    "shares": {
+      "bid_add": 4500515,
+      "ask_add": 5464845,
+      "bid_execution": 34584,
+      "ask_execution": 63239,
+      "bid_cancel": 4466290,
+      "ask_cancel": 5400836
+    },
+    "shares_per_second": {
+      "bid_add": 5000.572222222222,
+      "ask_add": 6072.05,
+      "bid_execution": 38.42666666666667,
+      "ask_execution": 70.26555555555555,
+      "bid_cancel": 4962.544444444445,
+      "ask_cancel": 6000.928888888889
+    },
+    "mean_event_size_shares": {
+      "bid_add": 77.03854910217566,
+      "ask_add": 91.57065299351531,
+      "bid_execution": 38.21436464088398,
+      "ask_execution": 72.43871706758304,
+      "bid_cancel": 77.36112795108517,
+      "ask_cancel": 91.37388126617829
     }
   },
   {
@@ -287,6 +503,30 @@
       "ask_execution": 9.082207864028963,
       "bid_cancel": 91.71382900474997,
       "ask_cancel": 82.10693335799031
+    },
+    "shares": {
+      "bid_add": 5564554,
+      "ask_add": 5939785,
+      "bid_execution": 40796,
+      "ask_execution": 52344,
+      "bid_cancel": 5535688,
+      "ask_cancel": 5878576
+    },
+    "shares_per_second": {
+      "bid_add": 6182.837777777778,
+      "ask_add": 6599.761111111111,
+      "bid_execution": 45.32888888888889,
+      "ask_execution": 58.16,
+      "bid_cancel": 6150.764444444444,
+      "ask_cancel": 6531.751111111111
+    },
+    "mean_event_size_shares": {
+      "bid_add": 79.76025571195137,
+      "ask_add": 90.18531171236829,
+      "bid_execution": 42.3195020746888,
+      "ask_execution": 59.279728199320495,
+      "bid_cancel": 80.01514823005651,
+      "ask_cancel": 90.20786594441972
     }
   },
   {
@@ -316,6 +556,30 @@
       "ask_execution": 5.666165019956776,
       "bid_cancel": 44.98639851141281,
       "ask_cancel": 46.279406969318906
+    },
+    "shares": {
+      "bid_add": 4101012,
+      "ask_add": 4850025,
+      "bid_execution": 26551,
+      "ask_execution": 26354,
+      "bid_cancel": 4073099,
+      "ask_cancel": 4821740
+    },
+    "shares_per_second": {
+      "bid_add": 4556.68,
+      "ask_add": 5388.916666666667,
+      "bid_execution": 29.50111111111111,
+      "ask_execution": 29.282222222222224,
+      "bid_cancel": 4525.665555555555,
+      "ask_cancel": 5357.488888888889
+    },
+    "mean_event_size_shares": {
+      "bid_add": 78.42222817149195,
+      "ask_add": 88.89016165096588,
+      "bid_execution": 39.92631578947368,
+      "ask_execution": 43.06209150326797,
+      "bid_cancel": 78.55694420335976,
+      "ask_cancel": 89.17423387767934
     }
   },
   {
@@ -345,6 +609,30 @@
       "ask_execution": 3.4273123983913227,
       "bid_cancel": 45.36909791303279,
       "ask_cancel": 52.77709098336804
+    },
+    "shares": {
+      "bid_add": 4765101,
+      "ask_add": 5030605,
+      "bid_execution": 44802,
+      "ask_execution": 32161,
+      "bid_cancel": 4725108,
+      "ask_cancel": 4994995
+    },
+    "shares_per_second": {
+      "bid_add": 5294.556666666666,
+      "ask_add": 5589.561111111111,
+      "bid_execution": 49.78,
+      "ask_execution": 35.73444444444444,
+      "bid_cancel": 5250.12,
+      "ask_cancel": 5549.9944444444445
+    },
+    "mean_event_size_shares": {
+      "bid_add": 86.71387756587568,
+      "ask_add": 84.04652911202072,
+      "bid_execution": 55.24290998766954,
+      "ask_execution": 54.976068376068376,
+      "bid_cancel": 86.8330638047633,
+      "ask_cancel": 84.08091639032438
     }
   },
   {
@@ -374,6 +662,30 @@
       "ask_execution": 5.065828621574999,
       "bid_cancel": 38.67069625260711,
       "ask_cancel": 41.74360266595493
+    },
+    "shares": {
+      "bid_add": 4205728,
+      "ask_add": 5460767,
+      "bid_execution": 24304,
+      "ask_execution": 30075,
+      "bid_cancel": 4175611,
+      "ask_cancel": 5434516
+    },
+    "shares_per_second": {
+      "bid_add": 4673.031111111111,
+      "ask_add": 6067.518888888889,
+      "bid_execution": 27.004444444444445,
+      "ask_execution": 33.416666666666664,
+      "bid_cancel": 4639.567777777777,
+      "ask_cancel": 6038.351111111111
+    },
+    "mean_event_size_shares": {
+      "bid_add": 85.3954923857868,
+      "ask_add": 94.56037333979809,
+      "bid_execution": 44.2695810564663,
+      "ask_execution": 52.03287197231834,
+      "bid_cancel": 85.42925242440361,
+      "ask_cancel": 94.77374350388895
     }
   },
   {
@@ -403,6 +715,30 @@
       "ask_execution": 4.536625662500819,
       "bid_cancel": 59.53452153979686,
       "ask_cancel": 96.7766144105304
+    },
+    "shares": {
+      "bid_add": 4358566,
+      "ask_add": 5701407,
+      "bid_execution": 25124,
+      "ask_execution": 29352,
+      "bid_cancel": 4328656,
+      "ask_cancel": 5677254
+    },
+    "shares_per_second": {
+      "bid_add": 4842.851111111111,
+      "ask_add": 6334.8966666666665,
+      "bid_execution": 27.915555555555557,
+      "ask_execution": 32.61333333333334,
+      "bid_cancel": 4809.6177777777775,
+      "ask_cancel": 6308.06
+    },
+    "mean_event_size_shares": {
+      "bid_add": 80.33334562076084,
+      "ask_add": 92.72389734582357,
+      "bid_execution": 40.8520325203252,
+      "ask_execution": 53.955882352941174,
+      "bid_cancel": 80.42390799472345,
+      "ask_cancel": 92.91133150039278
     }
   },
   {
@@ -432,6 +768,30 @@
       "ask_execution": 5.7845099870194945,
       "bid_cancel": 47.145428579380585,
       "ask_cancel": 53.20837718241272
+    },
+    "shares": {
+      "bid_add": 3776099,
+      "ask_add": 3953254,
+      "bid_execution": 25302,
+      "ask_execution": 31521,
+      "bid_cancel": 3757709,
+      "ask_cancel": 3915977
+    },
+    "shares_per_second": {
+      "bid_add": 4195.665555555555,
+      "ask_add": 4392.504444444445,
+      "bid_execution": 28.113333333333333,
+      "ask_execution": 35.02333333333333,
+      "bid_cancel": 4175.232222222222,
+      "ask_cancel": 4351.085555555555
+    },
+    "mean_event_size_shares": {
+      "bid_add": 82.43857657460975,
+      "ask_add": 83.42838450986599,
+      "bid_execution": 46.5110294117647,
+      "ask_execution": 50.59550561797753,
+      "bid_cancel": 82.6196957037949,
+      "ask_cancel": 83.51233712226227
     }
   },
   {
@@ -461,6 +821,30 @@
       "ask_execution": 5.414917266023046,
       "bid_cancel": 90.88596795292106,
       "ask_cancel": 87.87553152569474
+    },
+    "shares": {
+      "bid_add": 4480653,
+      "ask_add": 4454763,
+      "bid_execution": 24975,
+      "ask_execution": 31042,
+      "bid_cancel": 4448517,
+      "ask_cancel": 4430285
+    },
+    "shares_per_second": {
+      "bid_add": 4978.503333333333,
+      "ask_add": 4949.736666666667,
+      "bid_execution": 27.75,
+      "ask_execution": 34.49111111111111,
+      "bid_cancel": 4942.796666666667,
+      "ask_cancel": 4922.538888888889
+    },
+    "mean_event_size_shares": {
+      "bid_add": 85.49232970807098,
+      "ask_add": 85.1608296692793,
+      "bid_execution": 41.625,
+      "ask_execution": 47.104704097116844,
+      "bid_cancel": 85.61920434205209,
+      "ask_cancel": 85.46569052993036
     }
   },
   {
@@ -490,6 +874,30 @@
       "ask_execution": 8.241485080270587,
       "bid_cancel": 41.332736319858974,
       "ask_cancel": 46.44630418665403
+    },
+    "shares": {
+      "bid_add": 3388644,
+      "ask_add": 3330009,
+      "bid_execution": 27493,
+      "ask_execution": 31357,
+      "bid_cancel": 3363641,
+      "ask_cancel": 3292860
+    },
+    "shares_per_second": {
+      "bid_add": 3765.16,
+      "ask_add": 3700.01,
+      "bid_execution": 30.547777777777778,
+      "ask_execution": 34.84111111111111,
+      "bid_cancel": 3737.378888888889,
+      "ask_cancel": 3658.733333333333
+    },
+    "mean_event_size_shares": {
+      "bid_add": 79.68217838079337,
+      "ask_add": 85.33452066729878,
+      "bid_execution": 45.21875,
+      "ask_execution": 49.694136291600636,
+      "bid_cancel": 79.88128146670466,
+      "ask_cancel": 85.44449634127355
     }
   },
   {
@@ -519,6 +927,30 @@
       "ask_execution": 8.141927355759885,
       "bid_cancel": 70.44864304331199,
       "ask_cancel": 81.07069395473606
+    },
+    "shares": {
+      "bid_add": 4159732,
+      "ask_add": 4553376,
+      "bid_execution": 39044,
+      "ask_execution": 42024,
+      "bid_cancel": 4124143,
+      "ask_cancel": 4512106
+    },
+    "shares_per_second": {
+      "bid_add": 4621.924444444445,
+      "ask_add": 5059.306666666666,
+      "bid_execution": 43.382222222222225,
+      "ask_execution": 46.693333333333335,
+      "bid_cancel": 4582.381111111111,
+      "ask_cancel": 5013.4511111111115
+    },
+    "mean_event_size_shares": {
+      "bid_add": 81.1401708734834,
+      "ask_add": 87.61378461064825,
+      "bid_execution": 37.98054474708171,
+      "ask_execution": 56.8660351826793,
+      "bid_cancel": 81.41148485925224,
+      "ask_cancel": 87.77391744154379
     }
   },
   {
@@ -548,6 +980,30 @@
       "ask_execution": 3.538125511053387,
       "bid_cancel": 50.736698729948266,
       "ask_cancel": 49.62878391668567
+    },
+    "shares": {
+      "bid_add": 3083288,
+      "ask_add": 2971208,
+      "bid_execution": 16874,
+      "ask_execution": 21533,
+      "bid_cancel": 3071203,
+      "ask_cancel": 2945068
+    },
+    "shares_per_second": {
+      "bid_add": 3425.8755555555554,
+      "ask_add": 3301.342222222222,
+      "bid_execution": 18.74888888888889,
+      "ask_execution": 23.925555555555555,
+      "bid_cancel": 3412.447777777778,
+      "ask_cancel": 3272.297777777778
+    },
+    "mean_event_size_shares": {
+      "bid_add": 78.57512742099898,
+      "ask_add": 82.96682676197922,
+      "bid_execution": 29.448516579406633,
+      "ask_execution": 47.53421633554084,
+      "bid_cancel": 78.9370293263423,
+      "ask_cancel": 83.13999378934591
     }
   },
   {
@@ -577,6 +1033,30 @@
       "ask_execution": 7.406416486154213,
       "bid_cancel": 45.92082202628196,
       "ask_cancel": 51.9402249763598
+    },
+    "shares": {
+      "bid_add": 3180485,
+      "ask_add": 3328475,
+      "bid_execution": 28509,
+      "ask_execution": 33409,
+      "bid_cancel": 3147675,
+      "ask_cancel": 3298765
+    },
+    "shares_per_second": {
+      "bid_add": 3533.8722222222223,
+      "ask_add": 3698.3055555555557,
+      "bid_execution": 31.676666666666666,
+      "ask_execution": 37.12111111111111,
+      "bid_cancel": 3497.4166666666665,
+      "ask_cancel": 3665.2944444444443
+    },
+    "mean_event_size_shares": {
+      "bid_add": 83.73002500987232,
+      "ask_add": 91.12618408804687,
+      "bid_execution": 42.23555555555556,
+      "ask_execution": 56.721561969439726,
+      "bid_cancel": 83.98055014540701,
+      "ask_cancel": 91.40131888836552
     }
   },
   {
@@ -606,6 +1086,30 @@
       "ask_execution": 4.368118736659935,
       "bid_cancel": 42.403561846258334,
       "ask_cancel": 45.45916434424151
+    },
+    "shares": {
+      "bid_add": 2564836,
+      "ask_add": 2569552,
+      "bid_execution": 27544,
+      "ask_execution": 37166,
+      "bid_cancel": 2534002,
+      "ask_cancel": 2535271
+    },
+    "shares_per_second": {
+      "bid_add": 2849.817777777778,
+      "ask_add": 2855.0577777777776,
+      "bid_execution": 30.604444444444443,
+      "ask_execution": 41.29555555555555,
+      "bid_cancel": 2815.5577777777776,
+      "ask_cancel": 2816.967777777778
+    },
+    "mean_event_size_shares": {
+      "bid_add": 78.2916971916972,
+      "ask_add": 78.43325905802631,
+      "bid_execution": 45.15409836065574,
+      "ask_execution": 56.915773353751916,
+      "bid_cancel": 78.47880083000403,
+      "ask_cancel": 78.47435540285387
     }
   },
   {
@@ -635,6 +1139,30 @@
       "ask_execution": 7.367958862055015,
       "bid_cancel": 81.97859555506938,
       "ask_cancel": 73.34368728401371
+    },
+    "shares": {
+      "bid_add": 4169365,
+      "ask_add": 4094978,
+      "bid_execution": 39980,
+      "ask_execution": 53210,
+      "bid_cancel": 4122168,
+      "ask_cancel": 4044675
+    },
+    "shares_per_second": {
+      "bid_add": 4632.627777777778,
+      "ask_add": 4549.975555555556,
+      "bid_execution": 44.422222222222224,
+      "ask_execution": 59.12222222222222,
+      "bid_cancel": 4580.1866666666665,
+      "ask_cancel": 4494.083333333333
+    },
+    "mean_event_size_shares": {
+      "bid_add": 82.18898460446687,
+      "ask_add": 83.78643041289847,
+      "bid_execution": 48.34340991535671,
+      "ask_execution": 60.260475651189125,
+      "bid_cancel": 82.26566616109204,
+      "ask_cancel": 83.86917845145771
     }
   },
   {
@@ -664,6 +1192,30 @@
       "ask_execution": 3.4942846798048395,
       "bid_cancel": 39.686792309842076,
       "ask_cancel": 50.47548084910291
+    },
+    "shares": {
+      "bid_add": 3548482,
+      "ask_add": 3662224,
+      "bid_execution": 62990,
+      "ask_execution": 59061,
+      "bid_cancel": 3485835,
+      "ask_cancel": 3604341
+    },
+    "shares_per_second": {
+      "bid_add": 3942.757777777778,
+      "ask_add": 4069.137777777778,
+      "bid_execution": 69.9888888888889,
+      "ask_execution": 65.62333333333333,
+      "bid_cancel": 3873.15,
+      "ask_cancel": 4004.8233333333333
+    },
+    "mean_event_size_shares": {
+      "bid_add": 97.39746932725825,
+      "ask_add": 88.6350743017571,
+      "bid_execution": 64.0793489318413,
+      "ask_execution": 69.40188014101058,
+      "bid_cancel": 97.81230708793984,
+      "ask_cancel": 88.61317762753534
     }
   },
   {
@@ -693,6 +1245,30 @@
       "ask_execution": 5.1015413952009805,
       "bid_cancel": 51.491182654588705,
       "ask_cancel": 41.28589308460278
+    },
+    "shares": {
+      "bid_add": 4220040,
+      "ask_add": 4175826,
+      "bid_execution": 83580,
+      "ask_execution": 84414,
+      "bid_cancel": 4141013,
+      "ask_cancel": 4084945
+    },
+    "shares_per_second": {
+      "bid_add": 4688.933333333333,
+      "ask_add": 4639.806666666666,
+      "bid_execution": 92.86666666666666,
+      "ask_execution": 93.79333333333334,
+      "bid_cancel": 4601.125555555555,
+      "ask_cancel": 4538.827777777778
+    },
+    "mean_event_size_shares": {
+      "bid_add": 93.08158898912588,
+      "ask_add": 95.25585108809709,
+      "bid_execution": 55.059288537549406,
+      "ask_execution": 60.29571428571428,
+      "bid_cancel": 93.36278576904,
+      "ask_cancel": 95.61689527643837
     }
   }
 ]

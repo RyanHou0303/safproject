@@ -1,0 +1,686 @@
+{
+  "0.01": {
+    "bid_add": {
+      "xmin_steps": 1,
+      "n_tail": 939074,
+      "alpha": 1.3223168487659407,
+      "KS": 0.2794295035822426,
+      "n_positive": 939074,
+      "tail_fraction_of_positive": 1.0,
+      "models": {
+        "power_law": {
+          "parameters": {
+            "alpha": 1.3223168487659407
+          },
+          "log_likelihood": -4434095.755908271,
+          "AIC": 8868193.511816543,
+          "KS": 0.2794295035822426,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 745196.4768357603,
+          "log_likelihood_ratio_vs_power_law": 0.0
+        },
+        "exponential": {
+          "parameters": {
+            "beta": 0.0359743639678099
+          },
+          "log_likelihood": -4061497.517490391,
+          "AIC": 8122997.034980782,
+          "KS": 0.26836060612482027,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 0.0,
+          "log_likelihood_ratio_vs_power_law": 372598.23841788014
+        },
+        "lognormal": {
+          "parameters": {
+            "mu": 2.5168132329809794,
+            "sigma": 1.4878028418399492
+          },
+          "log_likelihood": -4069934.1790482234,
+          "AIC": 8139872.358096447,
+          "KS": 0.30471341744115815,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 16875.323115664534,
+          "log_likelihood_ratio_vs_power_law": 364161.5768600479
+        }
+      },
+      "cutoff_scan": [
+        {
+          "xmin_steps": 1,
+          "n_tail": 939074,
+          "alpha": 1.3223168487659407,
+          "KS": 0.2794295035822426
+        }
+      ],
+      "xmin_USD": 0.01
+    },
+    "ask_add": {
+      "xmin_steps": 1,
+      "n_tail": 927854,
+      "alpha": 1.321727084662506,
+      "KS": 0.2866903576143317,
+      "n_positive": 927854,
+      "tail_fraction_of_positive": 1.0,
+      "models": {
+        "power_law": {
+          "parameters": {
+            "alpha": 1.321727084662506
+          },
+          "log_likelihood": -4387980.538603345,
+          "AIC": 8775963.07720669,
+          "KS": 0.2866903576143317,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 776086.9719893709,
+          "log_likelihood_ratio_vs_power_law": 0.0
+        },
+        "exponential": {
+          "parameters": {
+            "beta": 0.0364833323497751
+          },
+          "log_likelihood": -3999937.0526086595,
+          "AIC": 7999876.105217319,
+          "KS": 0.2795850742322492,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 0.0,
+          "log_likelihood_ratio_vs_power_law": 388043.48599468544
+        },
+        "lognormal": {
+          "parameters": {
+            "mu": 2.517053518894941,
+            "sigma": 1.5086347508563385
+          },
+          "log_likelihood": -4035667.0347294756,
+          "AIC": 8071338.069458951,
+          "KS": 0.30749099815590464,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 71461.96424163226,
+          "log_likelihood_ratio_vs_power_law": 352313.5038738693
+        }
+      },
+      "cutoff_scan": [
+        {
+          "xmin_steps": 1,
+          "n_tail": 927854,
+          "alpha": 1.321727084662506,
+          "KS": 0.2866903576143317
+        }
+      ],
+      "xmin_USD": 0.01
+    }
+  },
+  "0.05": {
+    "bid_add": {
+      "xmin_steps": 5,
+      "n_tail": 672239,
+      "alpha": 1.538540875535707,
+      "KS": 0.4330233309765115,
+      "n_positive": 939074,
+      "tail_fraction_of_positive": 0.7158530637628131,
+      "models": {
+        "power_law": {
+          "parameters": {
+            "alpha": 1.538540875535707
+          },
+          "log_likelihood": -3350865.081125231,
+          "AIC": 6701732.162250462,
+          "KS": 0.4330233309765115,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 748462.1127544148,
+          "log_likelihood_ratio_vs_power_law": 0.0
+        },
+        "exponential": {
+          "parameters": {
+            "beta": 0.0292441284620887
+          },
+          "log_likelihood": -3046662.502737296,
+          "AIC": 6093327.005474592,
+          "KS": 0.3652030137146671,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 140056.95597854443,
+          "log_likelihood_ratio_vs_power_law": 304202.5783879352
+        },
+        "lognormal": {
+          "parameters": {
+            "mu": 3.355417120801841,
+            "sigma": 0.7159622821205973
+          },
+          "log_likelihood": -2976633.0247480236,
+          "AIC": 5953270.049496047,
+          "KS": 0.3879408873067791,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 0.0,
+          "log_likelihood_ratio_vs_power_law": 374232.0563772074
+        }
+      },
+      "cutoff_scan": [
+        {
+          "xmin_steps": 5,
+          "n_tail": 672239,
+          "alpha": 1.538540875535707,
+          "KS": 0.4330233309765115
+        }
+      ],
+      "xmin_USD": 0.05
+    },
+    "ask_add": {
+      "xmin_steps": 5,
+      "n_tail": 662860,
+      "alpha": 1.5316976628042585,
+      "KS": 0.43906047012541427,
+      "n_positive": 927854,
+      "tail_fraction_of_positive": 0.7144011881179582,
+      "models": {
+        "power_law": {
+          "parameters": {
+            "alpha": 1.5316976628042585
+          },
+          "log_likelihood": -3328403.051465405,
+          "AIC": 6656808.10293081,
+          "KS": 0.43906047012541427,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 790819.3029932845,
+          "log_likelihood_ratio_vs_power_law": 0.0
+        },
+        "exponential": {
+          "parameters": {
+            "beta": 0.029633962366313275
+          },
+          "log_likelihood": -2995378.690421839,
+          "AIC": 5990759.380843678,
+          "KS": 0.38035675711326433,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 124770.5809061518,
+          "log_likelihood_ratio_vs_power_law": 333024.3610435664
+        },
+        "lognormal": {
+          "parameters": {
+            "mu": 3.382474319099436,
+            "sigma": 0.6924738740639719
+          },
+          "log_likelihood": -2932992.399968763,
+          "AIC": 5865988.799937526,
+          "KS": 0.38830773628272885,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 0.0,
+          "log_likelihood_ratio_vs_power_law": 395410.65149664227
+        }
+      },
+      "cutoff_scan": [
+        {
+          "xmin_steps": 5,
+          "n_tail": 662860,
+          "alpha": 1.5316976628042585,
+          "KS": 0.43906047012541427
+        }
+      ],
+      "xmin_USD": 0.05
+    }
+  },
+  "0.1": {
+    "bid_add": {
+      "xmin_steps": 10,
+      "n_tail": 589949,
+      "alpha": 1.7520418174400245,
+      "KS": 0.4995262332176594,
+      "n_positive": 939074,
+      "tail_fraction_of_positive": 0.6282241868052997,
+      "models": {
+        "power_law": {
+          "parameters": {
+            "alpha": 1.7520418174400245
+          },
+          "log_likelihood": -2871506.694668503,
+          "AIC": 5743015.389337006,
+          "KS": 0.4995262332176594,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 874108.1575588491,
+          "log_likelihood_ratio_vs_power_law": 0.0
+        },
+        "exponential": {
+          "parameters": {
+            "beta": 0.029651820690329324
+          },
+          "log_likelihood": -2665547.914364727,
+          "AIC": 5331097.828729454,
+          "KS": 0.4140673262459378,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 462190.5969512975,
+          "log_likelihood_ratio_vs_power_law": 205958.7803037758
+        },
+        "lognormal": {
+          "parameters": {
+            "mu": 3.5812365897228005,
+            "sigma": 0.4186711198420653
+          },
+          "log_likelihood": -2434451.6158890785,
+          "AIC": 4868907.231778157,
+          "KS": 0.380790401205633,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 0.0,
+          "log_likelihood_ratio_vs_power_law": 437055.07877942454
+        }
+      },
+      "cutoff_scan": [
+        {
+          "xmin_steps": 10,
+          "n_tail": 589949,
+          "alpha": 1.7520418174400245,
+          "KS": 0.4995262332176594
+        }
+      ],
+      "xmin_USD": 0.1
+    },
+    "ask_add": {
+      "xmin_steps": 10,
+      "n_tail": 585395,
+      "alpha": 1.7437843839524176,
+      "KS": 0.501696777989604,
+      "n_positive": 927854,
+      "tail_fraction_of_positive": 0.6309128375800503,
+      "models": {
+        "power_law": {
+          "parameters": {
+            "alpha": 1.7437843839524176
+          },
+          "log_likelihood": -2864437.8690596903,
+          "AIC": 5728877.738119381,
+          "KS": 0.501696777989604,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 948924.0455836542,
+          "log_likelihood_ratio_vs_power_law": 0.0
+        },
+        "exponential": {
+          "parameters": {
+            "beta": 0.03032568717154057
+          },
+          "log_likelihood": -2631817.9523312994,
+          "AIC": 5263637.904662599,
+          "KS": 0.42839496420280737,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 483684.2121268725,
+          "log_likelihood_ratio_vs_power_law": 232619.91672839085
+        },
+        "lognormal": {
+          "parameters": {
+            "mu": 3.596611303774531,
+            "sigma": 0.39378955294911633
+          },
+          "log_likelihood": -2389974.846267863,
+          "AIC": 4779953.692535726,
+          "KS": 0.3735997270409514,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 0.0,
+          "log_likelihood_ratio_vs_power_law": 474463.0227918271
+        }
+      },
+      "cutoff_scan": [
+        {
+          "xmin_steps": 10,
+          "n_tail": 585395,
+          "alpha": 1.7437843839524176,
+          "KS": 0.501696777989604
+        }
+      ],
+      "xmin_USD": 0.1
+    }
+  },
+  "0.2": {
+    "bid_add": {
+      "xmin_steps": 20,
+      "n_tail": 530483,
+      "alpha": 2.3785887036842746,
+      "KS": 0.5383996611933457,
+      "n_positive": 939074,
+      "tail_fraction_of_positive": 0.5649001037191957,
+      "models": {
+        "power_law": {
+          "parameters": {
+            "alpha": 2.3785887036842746
+          },
+          "log_likelihood": -2321049.933509292,
+          "AIC": 4642101.867018584,
+          "KS": 0.5383996611933457,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 702374.2252280372,
+          "log_likelihood_ratio_vs_power_law": 0.0
+        },
+        "exponential": {
+          "parameters": {
+            "beta": 0.03692025664728545
+          },
+          "log_likelihood": -2280573.8493630285,
+          "AIC": 4561149.698726057,
+          "KS": 0.4260339707265457,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 621422.0569355101,
+          "log_likelihood_ratio_vs_power_law": 40476.08414626354
+        },
+        "lognormal": {
+          "parameters": {
+            "mu": 3.694739903542421,
+            "sigma": 0.2486280928216992
+          },
+          "log_likelihood": -1969861.8208952735,
+          "AIC": 3939727.641790547,
+          "KS": 0.3449445274512035,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 0.0,
+          "log_likelihood_ratio_vs_power_law": 351188.1126140186
+        }
+      },
+      "cutoff_scan": [
+        {
+          "xmin_steps": 20,
+          "n_tail": 530483,
+          "alpha": 2.3785887036842746,
+          "KS": 0.5383996611933457
+        }
+      ],
+      "xmin_USD": 0.2
+    },
+    "ask_add": {
+      "xmin_steps": 20,
+      "n_tail": 534525,
+      "alpha": 2.3830521042884305,
+      "KS": 0.5317888803644965,
+      "n_positive": 927854,
+      "tail_fraction_of_positive": 0.5760874016817301,
+      "models": {
+        "power_law": {
+          "parameters": {
+            "alpha": 2.3830521042884305
+          },
+          "log_likelihood": -2335757.2441306897,
+          "AIC": 4671516.488261379,
+          "KS": 0.5317888803644965,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 732408.3890064764,
+          "log_likelihood_ratio_vs_power_law": 0.0
+        },
+        "exponential": {
+          "parameters": {
+            "beta": 0.03885462698252522
+          },
+          "log_likelihood": -2270657.3955049436,
+          "AIC": 4541316.791009887,
+          "KS": 0.4355157464106323,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 602208.6917549842,
+          "log_likelihood_ratio_vs_power_law": 65099.84862574609
+        },
+        "lognormal": {
+          "parameters": {
+            "mu": 3.692719350135091,
+            "sigma": 0.24170699318575065
+          },
+          "log_likelihood": -1969552.0496274515,
+          "AIC": 3939108.099254903,
+          "KS": 0.34252262681429096,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 0.0,
+          "log_likelihood_ratio_vs_power_law": 366205.1945032382
+        }
+      },
+      "cutoff_scan": [
+        {
+          "xmin_steps": 20,
+          "n_tail": 534525,
+          "alpha": 2.3830521042884305,
+          "KS": 0.5317888803644965
+        }
+      ],
+      "xmin_USD": 0.2
+    }
+  },
+  "0.3": {
+    "bid_add": {
+      "xmin_steps": 30,
+      "n_tail": 516638,
+      "alpha": 4.071924640193684,
+      "KS": 0.4807430754908532,
+      "n_positive": 939074,
+      "tail_fraction_of_positive": 0.5501568566481448,
+      "models": {
+        "power_law": {
+          "parameters": {
+            "alpha": 4.071924640193684
+          },
+          "log_likelihood": -1853907.7154990034,
+          "AIC": 3707817.430998007,
+          "KS": 0.4807430754908532,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 71821.04879043903,
+          "log_likelihood_ratio_vs_power_law": 0.0
+        },
+        "exponential": {
+          "parameters": {
+            "beta": 0.056534927842174676
+          },
+          "log_likelihood": -2000954.3719893722,
+          "AIC": 4001910.7439787444,
+          "KS": 0.4197321887696569,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 365914.36177117657,
+          "log_likelihood_ratio_vs_power_law": -147046.65649036877
+        },
+        "lognormal": {
+          "parameters": {
+            "mu": 3.49468464255427,
+            "sigma": 0.35302705723126676
+          },
+          "log_likelihood": -1817996.191103784,
+          "AIC": 3635996.382207568,
+          "KS": 0.38645051328826874,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 0.0,
+          "log_likelihood_ratio_vs_power_law": 35911.524395219516
+        }
+      },
+      "cutoff_scan": [
+        {
+          "xmin_steps": 30,
+          "n_tail": 516638,
+          "alpha": 4.071924640193684,
+          "KS": 0.4807430754908532
+        }
+      ],
+      "xmin_USD": 0.3
+    },
+    "ask_add": {
+      "xmin_steps": 30,
+      "n_tail": 521162,
+      "alpha": 4.093975232550654,
+      "KS": 0.47383056790964406,
+      "n_positive": 927854,
+      "tail_fraction_of_positive": 0.5616853513591578,
+      "models": {
+        "power_law": {
+          "parameters": {
+            "alpha": 4.093975232550654
+          },
+          "log_likelihood": -1865209.7208127165,
+          "AIC": 3730421.441625433,
+          "KS": 0.47383056790964406,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 85337.40869316552,
+          "log_likelihood_ratio_vs_power_law": 0.0
+        },
+        "exponential": {
+          "parameters": {
+            "beta": 0.061366464137216886
+          },
+          "log_likelihood": -1975750.5096042845,
+          "AIC": 3951503.019208569,
+          "KS": 0.39454303468671015,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 306418.98627630156,
+          "log_likelihood_ratio_vs_power_law": -110540.78879156802
+        },
+        "lognormal": {
+          "parameters": {
+            "mu": 3.5332406950363846,
+            "sigma": 0.3275708162803834
+          },
+          "log_likelihood": -1822540.0164661338,
+          "AIC": 3645084.0329322675,
+          "KS": 0.37164279804190115,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 0.0,
+          "log_likelihood_ratio_vs_power_law": 42669.70434658276
+        }
+      },
+      "cutoff_scan": [
+        {
+          "xmin_steps": 30,
+          "n_tail": 521162,
+          "alpha": 4.093975232550654,
+          "KS": 0.47383056790964406
+        }
+      ],
+      "xmin_USD": 0.3
+    }
+  },
+  "0.38": {
+    "bid_add": {
+      "xmin_steps": 38,
+      "n_tail": 495635,
+      "alpha": 11.974513244518322,
+      "KS": 0.16149888406763968,
+      "n_positive": 939074,
+      "tail_fraction_of_positive": 0.5277912070827219,
+      "models": {
+        "power_law": {
+          "parameters": {
+            "alpha": 11.974513244518322
+          },
+          "log_likelihood": -1151913.3353234609,
+          "AIC": 2303828.6706469217,
+          "KS": 0.16149888406763968,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 76.30458747502416,
+          "log_likelihood_ratio_vs_power_law": 0.0
+        },
+        "exponential": {
+          "parameters": {
+            "beta": 0.0982884900370117
+          },
+          "log_likelihood": -1645632.4942509993,
+          "AIC": 3291266.9885019986,
+          "KS": 0.5196221741315987,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 987514.6224425519,
+          "log_likelihood_ratio_vs_power_law": -493719.15892753843
+        },
+        "lognormal": {
+          "parameters": {
+            "mu": -105166.26702144844,
+            "sigma": 97.93948780538642
+          },
+          "log_likelihood": -1151874.1830297234,
+          "AIC": 2303752.3660594467,
+          "KS": 0.1616040866092508,
+          "numerical_boundary": false,
+          "near_power_law_limit": true,
+          "delta_AIC": 0.0,
+          "log_likelihood_ratio_vs_power_law": 39.15229373751208
+        }
+      },
+      "cutoff_scan": [
+        {
+          "xmin_steps": 38,
+          "n_tail": 495635,
+          "alpha": 11.974513244518322,
+          "KS": 0.16149888406763968
+        }
+      ],
+      "xmin_USD": 0.38
+    },
+    "ask_add": {
+      "xmin_steps": 38,
+      "n_tail": 495057,
+      "alpha": 12.08360025139087,
+      "KS": 0.1626876659112904,
+      "n_positive": 927854,
+      "tail_fraction_of_positive": 0.533550537045699,
+      "models": {
+        "power_law": {
+          "parameters": {
+            "alpha": 12.08360025139087
+          },
+          "log_likelihood": -1145267.6581044476,
+          "AIC": 2290537.3162088953,
+          "KS": 0.1626876659112904,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 76.6663139690645,
+          "log_likelihood_ratio_vs_power_law": 0.0
+        },
+        "exponential": {
+          "parameters": {
+            "beta": 0.11323233692238005
+          },
+          "log_likelihood": -1573710.73290655,
+          "AIC": 3147423.4658131,
+          "KS": 0.4764084063968751,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 856962.8159181736,
+          "log_likelihood_ratio_vs_power_law": -428443.0748021023
+        },
+        "lognormal": {
+          "parameters": {
+            "mu": -110856.23840827814,
+            "sigma": 100.01713489430765
+          },
+          "log_likelihood": -1145228.324947463,
+          "AIC": 2290460.649894926,
+          "KS": 0.16253146508926422,
+          "numerical_boundary": false,
+          "near_power_law_limit": true,
+          "delta_AIC": 0.0,
+          "log_likelihood_ratio_vs_power_law": 39.33315698453225
+        }
+      },
+      "cutoff_scan": [
+        {
+          "xmin_steps": 38,
+          "n_tail": 495057,
+          "alpha": 12.08360025139087,
+          "KS": 0.1626876659112904
+        }
+      ],
+      "xmin_USD": 0.38
+    }
+  }
+}

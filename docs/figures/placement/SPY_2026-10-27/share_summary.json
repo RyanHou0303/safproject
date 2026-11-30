@@ -1,0 +1,39 @@
+{
+  "symbol": "SPY",
+  "input_file": "xnas-itch-20261027.mbo.dbn.zst",
+  "start": "2026-10-27T09:45:00-04:00",
+  "end": "2026-10-27T15:45:00-04:00",
+  "clock": "ts_recv",
+  "reference": "Native XNAS source-message pre-state; replacement references precede C/A together. F_LAST still bounds completed replay groups. Not a vendor quote at intermediate records.",
+  "distance": "bid: best_bid_before - price; ask: price - best_ask_before",
+  "unit": "USD",
+  "weighting": "Sum of classified add sizes in shares; replacements count their full new size, including re-added shares",
+  "weight_unit": "shares",
+  "skipped_invalid_reference": {},
+  "groups": {
+    "bid_add": {
+      "total": 126883161,
+      "improving": 4544135,
+      "at_best": 32197279,
+      "deeper": 90141747
+    },
+    "bid_replacement": {
+      "total": 34368544,
+      "improving": 130450,
+      "at_best": 810323,
+      "deeper": 33427771
+    },
+    "ask_add": {
+      "total": 131478442,
+      "improving": 5405708,
+      "at_best": 40020335,
+      "deeper": 86052399
+    },
+    "ask_replacement": {
+      "total": 33680715,
+      "improving": 170021,
+      "at_best": 1111196,
+      "deeper": 32399498
+    }
+  }
+}

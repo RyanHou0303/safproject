@@ -47,6 +47,11 @@ def test_counts_arrivals_not_shares_and_includes_zero_count_seconds():
     assert result.second_counts[:, 4].tolist() == [0, 0, 1, 0, 0]
     assert result.summary["constant_rates_per_second"]["bid_add"] == .2
     assert result.summary["counts"]["bid_cancel"] == 1
+    assert result.second_shares[:, 0].tolist() == [50, 0, 0, 0, 0]
+    assert result.second_shares[:, 4].tolist() == [0, 0, 50, 0, 0]
+    assert result.summary["shares"]["bid_add"] == 50
+    assert result.summary["shares_per_second"]["bid_add"] == 10
+    assert result.summary["mean_event_size_shares"]["bid_add"] == 50
 
 
 def test_invalid_quote_intervals_excluded_from_counts_and_exposure():
@@ -66,6 +71,9 @@ def test_invalid_quote_intervals_excluded_from_counts_and_exposure():
     assert [b["exposure_seconds"] for b in result.bins] == [30, 30]
     assert result.summary["counts"]["bid_add"] == 1
     assert result.summary["excluded_arrivals"] == {"bid_add": 1, "ask_add": 1}
+    assert result.summary["excluded_shares"] == {"bid_add": 10, "ask_add": 10}
+    assert result.summary["shares"]["bid_add"] == 10
+    assert result.summary["shares"]["ask_add"] == 0
     assert result.bins[0]["rates_per_second"]["bid_add"] == 1 / 30
 
 
@@ -85,6 +93,8 @@ def test_partial_exposure_split_across_seconds_and_time_bins():
     assert [b["exposure_seconds"] for b in result.bins] == [58.5, 30]
     assert [b["counts"]["bid_add"] for b in result.bins] == [0, 1]
     assert result.bins[1]["rates_per_second"]["bid_add"] == 1 / 30
+    assert [b["shares"]["bid_add"] for b in result.bins] == [0, 10]
+    assert result.bins[1]["shares_per_second"]["bid_add"] == 10 / 30
 
 
 @pytest.mark.parametrize("flags", [128 | 4, 128 | 8])
@@ -103,6 +113,9 @@ def test_pre_window_clear_with_synthetic_timestamp_still_initializes_book():
 
     assert result.summary["valid_exposure_seconds"] == 5
     assert not any(result.summary["counts"].values())
+    assert not any(result.summary["shares"].values())
+    assert all(value == 0 for value in result.summary["shares_per_second"].values())
+    assert all(value is None for value in result.summary["mean_event_size_shares"].values())
 
 
 def test_missing_tail_is_not_extrapolated_to_session_end():
@@ -132,3 +145,70 @@ def test_early_close_clamps_an_explicit_analysis_end(tmp_path):
 
     assert start.hour == 9 and start.minute == 45
     assert end.hour == 13 and end.minute == 0
+
+
+def test_variable_event_sizes_are_averaged_per_arrival():
+    records = initialized() + [
+        record("A", .5, order_id=3, size=20),
+        record("A", .75, order_id=4, size=80),
+        finish(5),
+    ]
+
+    result = analyze_steps(replay_records(records), start=START, end=START + timedelta(seconds=5))
+
+    assert result.second_counts[0, 0] == 2
+    assert result.second_shares[0, 0] == 100
+    assert result.summary["counts"]["bid_add"] == 2
+    assert result.summary["shares"]["bid_add"] == 100
+    assert result.summary["mean_event_size_shares"]["bid_add"] == 50
+    assert result.summary["shares_per_second"]["bid_add"] == 20
+    assert result.bins[0]["mean_event_size_shares"]["bid_add"] == 50
+
+
+def test_execution_quantity_is_counted_once_not_again_as_a_cancel():
+    records = initialized() + [
+        record("T", 1, side="A", order_id=0, size=4, flags=0),
+        record("F", 1, size=4, flags=0),
+        record("C", 1, size=4),
+        finish(5),
+    ]
+
+    result = analyze_steps(replay_records(records), start=START, end=START + timedelta(seconds=5))
+
+    assert result.summary["counts"]["bid_execution"] == 1
+    assert result.summary["shares"]["bid_execution"] == 4
+    assert result.summary["shares_per_second"]["bid_execution"] == .8
+    assert result.summary["counts"]["bid_cancel"] == 0
+    assert result.summary["shares"]["bid_cancel"] == 0
+
+
+def test_replacement_keeps_old_and_new_quantities_separate():
+    records = initialized() + [
+        record("C", 1, size=10, flags=0),
+        record("A", 1, order_id=3, size=20),
+        finish(5),
+    ]
+
+    result = analyze_steps(replay_records(records), start=START, end=START + timedelta(seconds=5))
+
+    assert result.summary["counts"]["bid_cancel"] == 1
+    assert result.summary["shares"]["bid_cancel"] == 10
+    assert result.summary["counts"]["bid_add"] == 1
+    assert result.summary["shares"]["bid_add"] == 20
+
+
+def test_zero_exposure_has_no_share_rate_and_empty_stream_has_no_mean_size():
+    records = initialized() + [
+        record("R", 0, side="N", order_id=0, size=0),
+        record("A", 60, order_id=3),
+        record("A", 60, side="A", order_id=4, price=101),
+        finish(120),
+    ]
+
+    result = analyze_steps(replay_records(records), start=START,
+                           end=START + timedelta(seconds=120), bin_minutes=1)
+
+    assert result.bins[0]["exposure_seconds"] == 0
+    assert all(value is None for value in result.bins[0]["shares_per_second"].values())
+    assert all(value is None for value in result.bins[0]["mean_event_size_shares"].values())
+    assert all(value == 0 for value in result.bins[1]["shares_per_second"].values())

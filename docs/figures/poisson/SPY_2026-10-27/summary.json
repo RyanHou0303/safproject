@@ -17,6 +17,7 @@
   "valid_exposure_seconds": 21600.0,
   "coverage_fraction": 1.0,
   "excluded_arrivals": {},
+  "excluded_shares": {},
   "counts": {
     "bid_add": 1914995,
     "ask_add": 1915566,
@@ -33,9 +34,34 @@
     "bid_cancel": 87.88754629629629,
     "ask_cancel": 87.90449074074074
   },
+  "shares": {
+    "bid_add": 161251705,
+    "ask_add": 165159157,
+    "bid_execution": 1089529,
+    "ask_execution": 1253730,
+    "bid_cancel": 160159315,
+    "ask_cancel": 163898082
+  },
+  "shares_per_second": {
+    "bid_add": 7465.356712962963,
+    "ask_add": 7646.257268518519,
+    "bid_execution": 50.44115740740741,
+    "ask_execution": 58.043055555555554,
+    "bid_cancel": 7414.783101851852,
+    "ask_cancel": 7587.8741666666665
+  },
+  "mean_event_size_shares": {
+    "bid_add": 84.20476554769073,
+    "ask_add": 86.21950744584107,
+    "bid_execution": 46.94222317966394,
+    "ask_execution": 56.01009649749821,
+    "bid_cancel": 84.36670966844731,
+    "ask_cancel": 86.31952819163476
+  },
+  "share_interpretation": "Cumulative classified share flow, not unique shares or current depth. Replacements contribute cancel and add legs. Execution shares come from F once; its linked C is not another cancellation. Shares/second is a descriptive flow rate, not a Poisson event intensity.",
   "bin_minutes": 15,
   "interpretation": "Same-day descriptive fits, not held-out forecasts. Overdispersion can reflect batching, varying intensity, or dependence; it does not establish Hawkes excitation.",
   "symbol": "SPY",
   "input_file": "xnas-itch-20261027.mbo.dbn.zst",
-  "elapsed_replay_seconds": 80.66002691700123
+  "elapsed_replay_seconds": 80.99507895804709
 }

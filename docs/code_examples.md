@@ -150,7 +150,7 @@ ReplayStep(
 
 `ReplayStep.records` retains every raw record in that group, including `T`. `ReplayStep.events` contains its research classifications. All records reach the book; `T` and `F` do not deduct volume, and `C` deducts it once.
 
-The quotes are the completed states immediately before and after the raw group for this source. A quote is `None` if a two-sided book is unavailable. Both replacement legs use the group's same `quote_before`; there is no intermediate per-leg state in this interface. Snapshot-only groups update the book but have no arrival events. Mixed snapshot/incremental groups and unsupported action patterns currently raise errors.
+The quotes are the completed states immediately before and after the raw group for this source. A quote is `None` if a two-sided book is unavailable. Both replacement legs use the group's same `quote_before`; there is no intermediate per-leg state in this interface. With `replay_records(records, capture_event_quotes=True)`, an additional `event_quotes_before` list is aligned with `events`: it contains reconstructed pre-source-message quotes, including earlier source messages within the group. A replacement add uses the state before its entire `C/A` message; these derived references are not provider-confirmed intermediate quotes. Snapshot-only groups update the book but have no arrival events. Mixed snapshot/incremental groups and unsupported action patterns currently raise errors.
 
 ## 5. Feature dictionaries and `Label`
 
