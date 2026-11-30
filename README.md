@@ -134,6 +134,8 @@ Hawkes counts events after the tie policy (25.26M validation events) and queue-r
 - **Counts are strongly overdispersed.** The within-bin Fano factor is about 60 for additions and cancellations and about 6.5 for executions. Day-to-day activity varies about 8×, more than intraday seasonality, and the validation days are busier than most training days.
 - **Placement distances are not power-law tailed.** About 59% of behind-the-best additions sit at 32–46 ticks, with further fixed-offset clusters near 180, 550, 2,000 and 5,500 ticks. KS tests reject the fitted tails (bid xmin 6,170, α 2.48; ask xmin 1,380, α 2.54), which in any case cover under 0.1% of additions.
 
+**Execution size and new limit orders.** We extended the SPY Hawkes model by allowing small and large executions to affect subsequent arrivals differently. The median execution size over 20 training days was 40 shares on each side, so we used ≤40 versus >40 shares and froze both models before scoring. The extension improved the log likelihood for new orders at or inside the best quotes on all five validation days and all five test days, gaining 0.539 and 0.541 nats per 1,000 new orders, respectively. On every test day, scores improved for orders joining either best quote but fell for orders raising the best bid. [Method and daily results](https://github.com/RyanHou0303/safproject/tree/68e9e8af7a5f2f6b5e43ad66bcb6fa8ae39e0fc5/docs/results/spy_execution_size)
+
 ### Implementation progress
 
 | Component | Current progress |
