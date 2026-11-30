@@ -1,8 +1,9 @@
 import databento as db
+import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 
-from saf.data.event_log import STREAMS, EventLogger
+from saf.data.event_log import SCHEMA, STREAMS, EventLogger
 from saf.data.queue_state import QR_STREAMS, QueueStateAccumulator
 from saf.data.replay import replay_records
 
@@ -139,3 +140,22 @@ def test_load_hawkes_events_reads_a_day(tmp_path):
     assert allv["valid_intervals_ns"] == [[10 * SECOND, 20 * SECOND]]
     with pytest.raises(ValueError):
         load_hawkes_events(tmp_path, "deep")
+
+
+def test_load_hawkes_events_collapses_across_row_groups(tmp_path):
+    # a sweep group (two ask executions) split across row groups must still collapse to one event
+    cols = {f.name: [] for f in SCHEMA}
+    rows = [(1, 0, 3, 10), (2, 1, 3, 5), (2, 1, 3, 7), (2, 1, 5, 1), (4, 2, 3, 2)]
+    for ts, g, s, size in rows:
+        for k in cols:
+            cols[k].append(0)
+        cols["ts_recv"][-1], cols["group"][-1], cols["stream"][-1], cols["size"][-1] = ts, g, s, size
+        cols["qr_stream"][-1] = -1
+    cols["is_replace"] = [False] * len(rows)
+    pq.write_table(pa.table(cols, schema=SCHEMA), tmp_path / "events.parquet", row_group_size=2)
+    assert pq.ParquetFile(tmp_path / "events.parquet").num_row_groups == 3
+    (tmp_path / "events_meta.json").write_text(json.dumps({"valid_intervals_ns": [[0, 10]]}))
+    out = load_hawkes_events(tmp_path, "all")
+    assert out["ts_recv"].tolist() == [1, 2, 2, 4]
+    assert out["code"].tolist() == [3, 3, 5, 3]
+    assert out["size"].tolist() == [10, 12, 1, 2] and out["n_merged"].tolist() == [1, 2, 1, 1]

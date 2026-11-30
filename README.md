@@ -4,7 +4,7 @@ This project studies whether clustered order arrivals improve prediction of the 
 
 We will reconstruct Nasdaq limit order books, study limit-order placement distances, and compare a Poisson queueing model, a queue-reactive model, and a Hawkes-driven model. A queue-imbalance logistic regression will serve as a predictive benchmark.
 
-**Current status (November 28, 2026):** prototype modules exist for local MBO ingestion, order-book replay, six-stream event classification, basic features, next-mid-price-move labels, a logistic benchmark, Poisson rate estimation, configurable time-bin counts, and counts conditional on pre-event queue sizes. The synthetic test suite has **65 passing tests**. A one-day streaming replay/Poisson pipeline now computes valid exposure and produces descriptive comparison plots; see below. Classification supports multiple source-message sequences within one `F_LAST` group. Queue-reactive rates are implemented: a streaming pass records state exposure and best-quote arrival counts per (spread group, best-bid size, best-ask size) state, and `models/queue_reactive.py` fits `count / state exposure seconds` with sparse-state fallback and a held-out evaluation. Independent reconstruction validation, Parquet output, Hawkes models, and the shared simulator remain pending. The research scope and December 1 checkpoint come from `proposal_v2.pdf`; the sections below distinguish current prototypes from the remaining implementation plan.
+**Current status (November 29, 2026):** prototype modules exist for local MBO ingestion, order-book replay, six-stream event classification, basic features, next-mid-price-move labels, a logistic benchmark, Poisson rate estimation, configurable time-bin counts, and counts conditional on pre-event queue sizes. The synthetic test suite has **80 passing tests**. A one-day streaming replay/Poisson pipeline now computes valid exposure and produces descriptive comparison plots; see below. Classification supports multiple source-message sequences within one `F_LAST` group. Queue-reactive rates are implemented: a streaming pass records state exposure and best-quote arrival counts per (spread group, best-bid size, best-ask size) state, and `models/queue_reactive.py` fits `count / state exposure seconds` with sparse-state fallback and a held-out evaluation. A multivariate Hawkes model (`models/hawkes.py`, sum-of-exponentials kernels, time-of-day baseline, instrument × stream dimensions) fits on the event logs with validation-selected decays and time-rescaling diagnostics. All three arrival models and the logistic benchmark have been fitted on a 30-day SPY sample and scored on held-out validation days (see [SPY 30-day results](#spy-30-day-results-training-and-validation-days)). Independent reconstruction validation, the shared simulator, and simulated next-move forecasts remain pending. The research scope and December 1 checkpoint come from `proposal_v2.pdf`; the sections below distinguish current prototypes from the remaining implementation plan.
 
 **Start here:** [Code guide: inputs, outputs, and key classes](docs/code_examples.md). It explains `Order`, `OrderBook`, `Event`, `ReplayStep`, `Label`, `PoissonBin`, and `QueueState`, with one runnable synthetic example connecting the implemented modules. No market-data download is needed.
 
@@ -102,6 +102,38 @@ The observed overdispersion remains after dividing the day into 15-minute window
 
 The committed [aggregate summary](docs/figures/poisson/SPY_2026-10-27/summary.json) and [time-bin results](docs/figures/poisson/SPY_2026-10-27/time_bins.json) accompany this frozen figure snapshot. Raw DBN files and the full generated artifact directory remain local. Before using these fitted rates in a best-queue price simulator, agree on the eligible price levels, price-improving additions, replacement policy, and event-size treatment; the current all-level counts are a descriptive baseline.
 
+### SPY 30-day results (training and validation days)
+
+**Sample.** Nasdaq `XNAS.ITCH` SPY MBO, 30 sessions from 2026-10-16 to 2026-11-27 (11-27 is a half day), 09:45–15:45 New York time. `configs/spy_30d.csv` splits them chronologically into 20 training days (10-16 to 11-12), 5 validation days (11-13 to 11-19) and 5 test days (11-20 to 11-27). The split is provisional, and test days are never loaded. Every day has 100% valid-quote coverage under the stated mask, and all per-day cross-checks pass.
+
+**Reproduce.**
+
+```bash
+.venv/bin/python scripts/process_days.py --symbol SPY --all --jobs 6     # ~3-4 h; writes every per-day input to data/processed/spy_30d/SPY_<date>/
+# then run notebooks/01_spy_30d_analysis.ipynb top to bottom (~80 min, ~7 GB peak; the all-level Hawkes cell is ~70 min)
+```
+
+Tables and figures go to `artifacts/spy_30d/{tables,figures}`; fitted Hawkes models go to `artifacts/spy_30d/hawkes_*.json`. `process_days.py` writes every file the notebook reads (`summary.json`, `time_bins.json`, `seconds.npz`, `grid.npz`, `placement.npz`, `queue_reactive.npz`, `events.parquet`, `events_meta.json`). Regenerating a day reproduces the existing files exactly (checked on 10-27).
+
+**Held-out arrival-model comparison** (eight best-quote streams; validation log-likelihood gain per validation second over a constant rate per stream):
+
+| Model | Gain (nats/s) | Notes |
+|---|---:|---|
+| Poisson, time-of-day rate | 16.6 | 15-minute bins |
+| Queue-reactive (147 states) | 22.9 | spread × best-bid × best-ask size; flattens beyond 8 buckets per side |
+| Queue-reactive × time of day | 39.3 | effects roughly additive |
+| Hawkes, 9 timescales (selected) | 471.9 | 3 fast timescales: 471.2 with half the parameters |
+
+Hawkes counts events after the tie policy (25.26M validation events) and queue-reactive counts raw rows (25.64M), so the comparison is approximate, most of all for executions. Hawkes beats time of day on every validation day and stream.
+
+**Findings.**
+
+- **Excitation dominates.** Almost all the Hawkes gain sits at the 0.3 ms timescale. The strongest links are trades exciting the opposite side of the book: an aggressive buy triggers about 1.3 bid joins, 0.6 bid improvements and 0.6 bid cancels. The branching matrix's spectral radius is 0.97 (near-critical), and about 96% of events are attributed to excitation. Time-rescaling KS statistics fall from 0.28–0.44 (Poisson) to 0.04–0.09. Executions remain overdispersed (residual variance 1.7–2.0). The six-stream all-level model behaves the same way: spectral radius 0.98, and KS falls from 0.36–0.59 to 0.06–0.17.
+- **Queue state matters most through the spread.** At 1 tick, executions are several times more frequent and cancellations rise about threefold with own-queue size. Joins depend on both queue sizes. Cancellations depend more on time of day than on queue state.
+- **Next mid move is weakly predictable.** Queue imbalance improves validation log loss by 1.6% over the base rate (5/5 days). Spread context and recent order flow add 0.07%. The up-move probability rises from 0.35 to 0.65 across the imbalance range, steeper at the extremes than a linear logistic term allows.
+- **Counts are strongly overdispersed.** The within-bin Fano factor is about 60 for additions and cancellations and about 6.5 for executions. Day-to-day activity varies about 8×, more than intraday seasonality, and the validation days are busier than most training days.
+- **Placement distances are not power-law tailed.** About 59% of behind-the-best additions sit at 32–46 ticks, with further fixed-offset clusters near 180, 550, 2,000 and 5,500 ticks. KS tests reject the fitted tails (bid xmin 6,170, α 2.48; ask xmin 1,380, α 2.54), which in any case cover under 0.1% of additions.
+
 ### Implementation progress
 
 | Component | Current progress |
@@ -120,19 +152,36 @@ The committed [aggregate summary](docs/figures/poisson/SPY_2026-10-27/summary.js
 | State-conditioned counts | `src/saf/data/state_events.py` provides `bin_events_by_state()`: replay steps produce `time bin -> (best bid shares, best ask shares) -> six counts`. It uses `quote_before`, skips missing pre-event quotes, and reuses `bin_event_stream()` for each state. States are exact share-size pairs, with no small/medium/large grouping. It buffers events in memory and is currently a small-sample prototype. |
 | State exposure | `src/saf/data/queue_state.py` provides `QueueStateAccumulator`, which taps the replay stream and records exposure (ns) and arrivals at the best quote by 15-minute bin × spread group (1/2/3+ ticks) × best-bid size × best-ask size, on a fine logarithmic share grid. It uses the Poisson pipeline's observation mask: exposure follows the post-group quote, arrivals the pre-group quote. Eight streams: join, execution, cancel, and price-improving add, per side. `scripts/process_days.py` runs it inside `analyze_steps` for one or many days in parallel. |
 | Event log (Hawkes input) | `src/saf/data/event_log.py` provides `EventLogger`, which writes one Parquet row per eligible event in the analysis window (same mask as the counts): `ts_recv`, F_LAST `group` (ties share it), six-stream and best-quote stream codes, signed distance from the pre-event best, size, replacement flag, and the pre-event spread and best sizes. It also records valid-observation intervals for the likelihood. Rows are written in chunks, so memory stays flat. **Tie policy (decided 2026-11-29):** Hawkes inputs keep one event per (F_LAST group, stream), merging same-stream events in a group into one with summed size and a merge count; `load_hawkes_events()` applies it and the raw rows stay unchanged. Different streams in one group stay separate, so an event may excite only strictly later events. |
-| Day processing | `scripts/process_days.py` replays each day once and writes `queue_reactive.npz`, `events.parquet`, `events_meta.json`, and `process_summary.json`. A day fails unless state exposure and logged valid intervals equal the pipeline's valid exposure, logged six-stream counts equal the pipeline's counts, and logged best-quote counts equal the queue-reactive counts. |
+| Day grid and placement | `src/saf/data/day_grid.py` provides `GridTap`, which taps the replay stream and records the quote prevailing at each 1-second grid time, the direction and delay of the next mid-price change (with censoring), per-second arrivals at the best quote, and the signed placement distance of every eligible addition. It uses the same observation mask as the counts. |
+| Day processing | `scripts/process_days.py` replays each day once and writes every per-day input of the analysis notebook: `summary.json`, `time_bins.json`, `seconds.npz`, `grid.npz`, `placement.npz`, `queue_reactive.npz`, `events.parquet`, `events_meta.json`, and `process_summary.json`. A day fails unless state exposure and logged valid intervals equal the pipeline's valid exposure, logged six-stream counts equal the pipeline's counts, and logged best-quote counts and the grid's best-quote counts equal the queue-reactive counts. |
 | Queue-reactive fitting | `src/saf/models/queue_reactive.py` loads and sums days, picks coarse size buckets with equal training exposure, fits `lambda = count / state exposure seconds` (states under a minimum exposure fall back to their spread group's pooled rate), and scores held-out days by Poisson log-likelihood against constant, time-of-day, and queue-reactive × time-of-day baselines. The analysis lives in `notebooks/01_spy_30d_analysis.ipynb`. |
-| Existing tests | **65 passing synthetic cases:** 3 book tests, 25 event tests, 6 replay tests, 7 binning cases, 9 pipeline cases, and 7 queue-reactive cases (state keys, exposure splitting, counting at the best, masks, rate fitting and fallback, bucketing, evaluation), and 8 event-log cases (columns and codes, chunked writes, agreement with queue-reactive counts, valid intervals across gaps, empty windows, tie collapsing, selection, day loading). Pipeline coverage includes valid exposure, zero-count seconds, partial-second/bin boundaries, quality flags, early closes, and incomplete coverage. |
+| Hawkes model | `src/saf/models/hawkes.py`: dimensions are (instrument, stream) pairs, so one or several instruments fit jointly; `load_session()` merges instruments for a date and intersects their valid intervals. Intensity `mu[i, tod bin] + sum_jk alpha_ijk beta_k exp(-beta_k (t - s))` with fixed decay sets; `alpha` is the kernel integral (branching ratio). Strictly causal (same-timestamp events do not excite each other); history resets at each valid interval. With decays fixed the likelihood is concave and separates by target, solved with EM + L-BFGS-B under nonnegativity; the event term uses a stratified, inverse-probability-weighted sample per dimension, the compensator is exact. `evaluate()` gives exact held-out log-likelihood and time-rescaling residuals; `poisson_tod()` is the alpha = 0 special case; `simulate()` is Ogata thinning. Stability is reported (spectral radius), not enforced. |
+| Existing tests | **80 passing synthetic cases:** 3 book tests, 25 event tests, 6 replay tests, 7 binning cases, 9 pipeline cases, and 7 queue-reactive cases (state keys, exposure splitting, counting at the best, masks, rate fitting and fallback, bucketing, evaluation), and 9 event-log cases (columns and codes, chunked writes, agreement with queue-reactive counts, valid intervals across gaps, empty windows, tie collapsing, selection, day loading, ties split across Parquet row groups), and 11 Hawkes cases (excitation recursion vs. direct sums with ties and long gaps, log-likelihood and residuals vs. an independent quadrature computation, Poisson special case, interval intersection, recovery of simulated parameters, zero excitation on Poisson data, subsampled vs. full fits, decay subsets and save/load, multi-instrument loading), and 3 day-grid cases (grid quotes and censored labels, placement distances and best-quote counts that match the queue-reactive population, empty days). Pipeline coverage includes valid exposure, zero-count seconds, partial-second/bin boundaries, quality flags, early closes, and incomplete coverage. |
 
 Automated tests use hand-built messages or synthetic examples. The one-day pipeline provides real-data descriptive outputs, while independent reconstruction validation and held-out predictive evaluation remain pending. State-conditioned counting has been checked with the runnable example in the code guide, but has no dedicated test file. Features, labels, and model helpers also lack dedicated test files.
 
 ### Where we continue next
 
-1. Queue-reactive state exposure and rates are implemented (see the progress table). Remaining choices: the number of size buckets, and whether replacement legs and multi-level sweeps belong in the best-queue streams.
-2. Connect the queue-reactive rates to the shared queue simulator.
-3. Implement Hawkes fitting and diagnostics on `events.parquet` (six all-level or eight best-quote streams, with valid intervals and tie groups), then connect the arrival models to the shared queue simulator.
+**Decisions needed (team):**
 
-Before using these models for research results, validate a small real instrument-day and freeze a common event-selection policy and observation mask.
+1. Confirm the 20/5/5 split before validation numbers are reported. Test days stay unloaded until model choices are frozen.
+2. Placement clusters: model them as point masses on a smooth background, exclude them, or restrict the tail study to 1–30 ticks.
+3. Queue-reactive buckets: 8 per side is recommended (the gain flattens after 8). Also decide whether replacement legs and multi-level sweep fills belong in the best-quote streams.
+4. Hawkes decay set for simulation: "3 fast" (0.3 ms–0.3 s) loses under 0.2% of the likelihood for half the parameters. Also decide whether to enforce stability, since fits are near-critical.
+
+**Implementation, in order:**
+
+1. **Shared queue simulator.** Drive the best queues with each arrival model (Poisson time of day, queue-reactive × time of day, Hawkes) and shared size, placement and price-reset rules. `hawkes.simulate()` provides Ogata thinning; Hawkes paths start from history available at the forecast time.
+2. **Forecasts and evaluation.** Simulate to the next mid-price change from each validation forecast point. Score upward probabilities against the logistic benchmark by log loss, Brier score and calibration, with day-blocked uncertainty. This answers the project's main question.
+3. **Model refinements that the diagnostics point to:**
+   - a Hawkes baseline that depends on queue state (combining the queue-reactive and Hawkes effects, which capture different structure);
+   - a day-level intensity scale for the baseline (activity shifts about 8× across days);
+   - size marks or a sweep-aware treatment for executions, whose residuals remain overdispersed;
+   - a nonlinear imbalance term for the logistic benchmark.
+4. **More instruments.** Process QQQ and other relative-tick-size regimes with `scripts/process_days.py --symbol ...`, then fit jointly by adding them to `HAWKES_SYMBOLS` (dimensions are instrument × stream).
+5. **Pipeline hygiene.**
+   - Move the slow Hawkes fits (about 70 min for the all-level model) into a script that caches results for the notebook.
+   - Independently validate a reconstructed day against provider best quotes.
 
 ### Event streams and the remaining data contract
 
@@ -271,7 +320,7 @@ flowchart TD
     Exposure -.-> Poisson
     StateCounts --> QR["Queue-reactive rate estimation<br/>Pending"]
     Exposure -.-> QR
-    Events --> Hawkes["Hawkes fitting and diagnostics<br/>Pending"]
+    Events --> Hawkes["Hawkes fitting and diagnostics<br/>Prototype"]
     Poisson --> Simulator["Shared queue simulator<br/>Pending"]
     QR --> Simulator
     Hawkes --> Simulator
@@ -292,8 +341,8 @@ flowchart TD
 
     classDef prototype fill:#dcfce7,stroke:#16a34a,color:#14532d;
     classDef pending fill:#f3f4f6,stroke:#9ca3af,color:#374151;
-    class Ingest,Replay,Book,Events,Features,Labels,Logistic,Poisson,Binning,StateCounts prototype;
-    class Raw,Exposure,QR,Hawkes,Simulator,Regimes,Evaluation,Tails,Validation,Report pending;
+    class Ingest,Replay,Book,Events,Features,Labels,Logistic,Poisson,Binning,StateCounts,Hawkes prototype;
+    class Raw,Exposure,QR,Simulator,Regimes,Evaluation,Tails,Validation,Report pending;
 ```
 
 Start with **one instrument and one training day**. After reconstruction passes its checks, expand to a small pilot with separate training and validation subsets drawn from their respective full-sample splits. Keep test days outside the pilot, then process the full sample. Model development can proceed in parallel once the data interfaces and a small fixture are stable.

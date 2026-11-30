@@ -235,10 +235,31 @@ def load_hawkes_events(day_dir: Path, selection: str = "all", extra_columns: tup
     code_column, names = SELECTIONS[selection]
     day_dir = Path(day_dir)
     meta = json.loads((day_dir / "events_meta.json").read_text())
-    wanted = ["ts_recv", "group", "size", code_column, *extra_columns]
-    table = pq.read_table(day_dir / "events.parquet", columns=list(dict.fromkeys(wanted)))
-    cols = {name: table.column(name).to_numpy() for name in table.column_names}
-    out = collapse_ties(cols, code_column)
+    wanted = list(dict.fromkeys(["ts_recv", "group", "size", code_column, *extra_columns]))
+    # Collapse one row group at a time so peak memory stays near one chunk; rows of the last
+    # exchange group in a chunk are carried into the next chunk in case the group spans the boundary.
+    pf = pq.ParquetFile(day_dir / "events.parquet")
+    parts, carry = [], None
+    for rg in range(pf.num_row_groups):
+        t = pf.read_row_group(rg, columns=wanted)
+        cols = {name: t.column(name).to_numpy() for name in wanted}
+        del t
+        if carry is not None:
+            cols = {k: np.concatenate([carry[k], cols[k]]) for k in wanted}
+        if rg + 1 < pf.num_row_groups and len(cols["group"]):
+            cut = int(np.searchsorted(cols["group"], cols["group"][-1], side="left"))
+            carry = {k: v[cut:] for k, v in cols.items()}
+            cols = {k: v[:cut] for k, v in cols.items()}
+        else:
+            carry = None
+        parts.append(collapse_ties(cols, code_column))
+    if not parts:
+        empty = {k: np.zeros(0, dtype=f.type.to_pandas_dtype()) for k in wanted for f in [SCHEMA.field(k)]}
+        parts.append(collapse_ties(empty, code_column))
+    out = {k: np.concatenate([p[k] for p in parts]) for k in parts[0]}
+    del parts
+    if np.any(np.diff(out["ts_recv"]) < 0):
+        raise ValueError("Event times regress across row groups.")
     out["streams"] = list(names)
     out["valid_intervals_ns"] = meta["valid_intervals_ns"]
     return out

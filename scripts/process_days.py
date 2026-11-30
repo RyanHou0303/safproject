@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Replay instrument-days once and write the model inputs that need the replay.
 
-One pass per day feeds three consumers:
+One pass per day feeds four consumers:
   * ``analyze_steps``          the Poisson pipeline's quality checks, observation
-                               mask, and all-level counts;
+                               mask, all-level counts and per-second counts;
+  * ``GridTap``                1-second quote grid, next-move labels, best-quote
+                               flows and placement distances;
   * ``QueueStateAccumulator``  queue-reactive state exposure and best-quote counts;
   * ``EventLogger``            event-level log for Hawkes fitting.
 
@@ -11,7 +13,14 @@ A day fails unless the three agree: state exposure and logged valid intervals
 equal the pipeline's valid exposure, logged six-stream counts equal the
 pipeline's counts, and logged best-quote counts equal the queue-reactive counts.
 
-Outputs, per day, under <out-root>/<SYMBOL>_<date>/:
+Outputs, per day, under <out-root>/<SYMBOL>_<date>/ (everything the analysis notebook reads):
+  summary.json         pipeline summary (coverage, counts, quote statistics) plus grid
+                       and placement totals
+  time_bins.json       per-bin counts, valid seconds, rates and Fano factors
+  seconds.npz          all_counts[s, 6] (all levels), top_counts[s, 6] (at the best),
+                       exposure_ns[s]
+  grid.npz             quote, valid, y_up, delay_s, censored, start_ns (see saf.data.day_grid)
+  placement.npz        dist, side, replace, sec for every eligible addition
   queue_reactive.npz   exposure_ns[bins, spread, bid, ask], counts[..., stream],
                        size_sum, event_count, size_edges, streams, spread_labels
   events.parquet       one row per eligible event (see saf.data.event_log)
@@ -45,6 +54,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from replay_poisson_day import analyze_steps, resolve_session  # noqa: E402
 from saf.config import load_config  # noqa: E402
 from saf.data.binning import _to_ns  # noqa: E402
+from saf.data.day_grid import GridTap  # noqa: E402
 from saf.data.event_log import EventLogger  # noqa: E402
 from saf.data.ingest import iter_mbo  # noqa: E402
 from saf.data.queue_state import QR_STREAMS, QueueStateAccumulator  # noqa: E402
@@ -65,10 +75,12 @@ def run_day(symbol: str, date: str, sessions: Path, out_root: Path, bin_minutes:
     acc = QueueStateAccumulator(_to_ns(start), _to_ns(end), bin_seconds=bin_minutes * 60)
     tmp = out / "events.parquet.partial"
     log = EventLogger(tmp, _to_ns(start), _to_ns(end))
+    grid = GridTap(_to_ns(start), _to_ns(end))
     with closing(iter_mbo(path)) as records, closing(replay_records(records)) as steps:
-        result = analyze_steps(log.tap(acc.tap(steps)), start=start, end=end, bin_minutes=bin_minutes)
+        result = analyze_steps(log.tap(acc.tap(grid.tap(steps))), start=start, end=end, bin_minutes=bin_minutes)
     acc.finish()
     log.finish()
+    grid.finish()
 
     def check(ok, what):
         if not ok:
@@ -83,6 +95,21 @@ def run_day(symbol: str, date: str, sessions: Path, out_root: Path, bin_minutes:
     check(meta["stream_counts"] == result.summary["counts"], "logged six-stream counts != pipeline counts")
     check(list(meta["qr_stream_counts"].values()) == acc.event_count.tolist(), "logged best-quote counts != queue-reactive counts")
 
+    check(grid.top.sum() == acc.event_count.sum(), "grid best-quote counts != queue-reactive counts")
+
+    g = grid.arrays()
+    elapsed = monotonic() - t0
+    day_summary = dict(result.summary)
+    day_summary.update(
+        symbol=symbol, trading_date=date, input_file=str(path), elapsed_seconds=elapsed,
+        placement_offgrid_adds=grid.offgrid_adds, grid_valid_fraction=float(grid.grid_valid.mean()),
+        grid_labelled_fraction=float((~g["grid"]["censored"]).mean()), mid_changes=grid.mid_changes)
+    (out / "summary.json").write_text(json.dumps(day_summary, indent=2) + "\n")
+    (out / "time_bins.json").write_text(json.dumps(result.bins, indent=2) + "\n")
+    np.savez_compressed(out / "seconds.npz", all_counts=result.second_counts, top_counts=g["top_counts"],
+                        exposure_ns=result.second_exposure_ns)
+    np.savez_compressed(out / "grid.npz", **g["grid"])
+    np.savez_compressed(out / "placement.npz", **g["placement"])
     np.savez_compressed(out / "queue_reactive.npz", **acc.arrays())
     tmp.replace(out / "events.parquet")
     meta.update(symbol=symbol, trading_date=date)
