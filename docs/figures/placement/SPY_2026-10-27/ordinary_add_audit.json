@@ -1,0 +1,942 @@
+{
+  "checked_ordinary_additions": 2763131,
+  "reference_or_classification_mismatches": 0,
+  "mismatch_examples": [],
+  "bands": {
+    "ask_add/0.35_to_0.45": {
+      "events": 505316,
+      "shares": 21039129,
+      "samples": [
+        {
+          "ts_recv_ns": 1793108700019016080,
+          "order_id": 197345476,
+          "sequence": 118972770,
+          "source_actions": "A",
+          "price_USD": 768.19,
+          "size": 40,
+          "bid_before_USD": 767.76,
+          "ask_before_USD": 767.79,
+          "distance_USD": 0.4,
+          "reference_orders": [
+            {
+              "order_id": 197317520,
+              "price_USD": 767.79,
+              "remaining_size": 40
+            },
+            {
+              "order_id": 197317696,
+              "price_USD": 767.79,
+              "remaining_size": 25
+            },
+            {
+              "order_id": 197317700,
+              "price_USD": 767.79,
+              "remaining_size": 500
+            },
+            {
+              "order_id": 197319864,
+              "price_USD": 767.79,
+              "remaining_size": 100
+            }
+          ]
+        },
+        {
+          "ts_recv_ns": 1793108700019178397,
+          "order_id": 197345604,
+          "sequence": 118972813,
+          "source_actions": "A",
+          "price_USD": 768.19,
+          "size": 40,
+          "bid_before_USD": 767.76,
+          "ask_before_USD": 767.79,
+          "distance_USD": 0.4,
+          "reference_orders": [
+            {
+              "order_id": 197317520,
+              "price_USD": 767.79,
+              "remaining_size": 40
+            },
+            {
+              "order_id": 197317696,
+              "price_USD": 767.79,
+              "remaining_size": 25
+            },
+            {
+              "order_id": 197317700,
+              "price_USD": 767.79,
+              "remaining_size": 500
+            },
+            {
+              "order_id": 197319864,
+              "price_USD": 767.79,
+              "remaining_size": 100
+            }
+          ]
+        },
+        {
+          "ts_recv_ns": 1793108700019365826,
+          "order_id": 197345724,
+          "sequence": 118972859,
+          "source_actions": "A",
+          "price_USD": 768.19,
+          "size": 40,
+          "bid_before_USD": 767.76,
+          "ask_before_USD": 767.79,
+          "distance_USD": 0.4,
+          "reference_orders": [
+            {
+              "order_id": 197317520,
+              "price_USD": 767.79,
+              "remaining_size": 40
+            },
+            {
+              "order_id": 197317696,
+              "price_USD": 767.79,
+              "remaining_size": 25
+            },
+            {
+              "order_id": 197317700,
+              "price_USD": 767.79,
+              "remaining_size": 500
+            },
+            {
+              "order_id": 197319864,
+              "price_USD": 767.79,
+              "remaining_size": 100
+            }
+          ]
+        },
+        {
+          "ts_recv_ns": 1793108700019585627,
+          "order_id": 197345992,
+          "sequence": 118972981,
+          "source_actions": "A",
+          "price_USD": 768.19,
+          "size": 40,
+          "bid_before_USD": 767.76,
+          "ask_before_USD": 767.79,
+          "distance_USD": 0.4,
+          "reference_orders": [
+            {
+              "order_id": 197317520,
+              "price_USD": 767.79,
+              "remaining_size": 40
+            },
+            {
+              "order_id": 197317696,
+              "price_USD": 767.79,
+              "remaining_size": 25
+            },
+            {
+              "order_id": 197317700,
+              "price_USD": 767.79,
+              "remaining_size": 500
+            },
+            {
+              "order_id": 197319864,
+              "price_USD": 767.79,
+              "remaining_size": 100
+            }
+          ]
+        },
+        {
+          "ts_recv_ns": 1793108700020354712,
+          "order_id": 197346444,
+          "sequence": 118973280,
+          "source_actions": "A",
+          "price_USD": 768.19,
+          "size": 40,
+          "bid_before_USD": 767.76,
+          "ask_before_USD": 767.79,
+          "distance_USD": 0.4,
+          "reference_orders": [
+            {
+              "order_id": 197317520,
+              "price_USD": 767.79,
+              "remaining_size": 40
+            },
+            {
+              "order_id": 197317696,
+              "price_USD": 767.79,
+              "remaining_size": 25
+            },
+            {
+              "order_id": 197317700,
+              "price_USD": 767.79,
+              "remaining_size": 500
+            },
+            {
+              "order_id": 197319864,
+              "price_USD": 767.79,
+              "remaining_size": 100
+            }
+          ]
+        }
+      ],
+      "unique_order_ids": 505316,
+      "mean_size": 41.63558842387734,
+      "most_common_sizes": [
+        [
+          40,
+          491305
+        ],
+        [
+          100,
+          10492
+        ],
+        [
+          120,
+          2526
+        ],
+        [
+          20,
+          898
+        ],
+        [
+          90,
+          43
+        ],
+        [
+          80,
+          28
+        ],
+        [
+          1,
+          10
+        ],
+        [
+          500,
+          4
+        ]
+      ],
+      "active_minutes": 360,
+      "top_minutes_after_start": [
+        [
+          5,
+          6065
+        ],
+        [
+          15,
+          5597
+        ],
+        [
+          51,
+          5315
+        ],
+        [
+          1,
+          5306
+        ],
+        [
+          8,
+          5116
+        ]
+      ]
+    },
+    "bid_add/0.35_to_0.45": {
+      "events": 501154,
+      "shares": 20259861,
+      "samples": [
+        {
+          "ts_recv_ns": 1793108700033143160,
+          "order_id": 197352156,
+          "sequence": 118976208,
+          "source_actions": "A",
+          "price_USD": 767.37,
+          "size": 40,
+          "bid_before_USD": 767.77,
+          "ask_before_USD": 767.8,
+          "distance_USD": 0.4,
+          "reference_orders": [
+            {
+              "order_id": 197351344,
+              "price_USD": 767.77,
+              "remaining_size": 40
+            },
+            {
+              "order_id": 197351352,
+              "price_USD": 767.77,
+              "remaining_size": 80
+            },
+            {
+              "order_id": 197351408,
+              "price_USD": 767.77,
+              "remaining_size": 25
+            },
+            {
+              "order_id": 197351432,
+              "price_USD": 767.77,
+              "remaining_size": 40
+            },
+            {
+              "order_id": 197351440,
+              "price_USD": 767.77,
+              "remaining_size": 63
+            }
+          ]
+        },
+        {
+          "ts_recv_ns": 1793108700033373102,
+          "order_id": 197352344,
+          "sequence": 118976317,
+          "source_actions": "A",
+          "price_USD": 767.37,
+          "size": 40,
+          "bid_before_USD": 767.77,
+          "ask_before_USD": 767.8,
+          "distance_USD": 0.4,
+          "reference_orders": [
+            {
+              "order_id": 197351344,
+              "price_USD": 767.77,
+              "remaining_size": 40
+            },
+            {
+              "order_id": 197351352,
+              "price_USD": 767.77,
+              "remaining_size": 80
+            },
+            {
+              "order_id": 197351408,
+              "price_USD": 767.77,
+              "remaining_size": 25
+            },
+            {
+              "order_id": 197351432,
+              "price_USD": 767.77,
+              "remaining_size": 40
+            },
+            {
+              "order_id": 197351440,
+              "price_USD": 767.77,
+              "remaining_size": 63
+            }
+          ]
+        },
+        {
+          "ts_recv_ns": 1793108700033452143,
+          "order_id": 197352448,
+          "sequence": 118976379,
+          "source_actions": "A",
+          "price_USD": 767.37,
+          "size": 40,
+          "bid_before_USD": 767.77,
+          "ask_before_USD": 767.8,
+          "distance_USD": 0.4,
+          "reference_orders": [
+            {
+              "order_id": 197351344,
+              "price_USD": 767.77,
+              "remaining_size": 40
+            },
+            {
+              "order_id": 197351352,
+              "price_USD": 767.77,
+              "remaining_size": 80
+            },
+            {
+              "order_id": 197351408,
+              "price_USD": 767.77,
+              "remaining_size": 25
+            },
+            {
+              "order_id": 197351432,
+              "price_USD": 767.77,
+              "remaining_size": 40
+            },
+            {
+              "order_id": 197351440,
+              "price_USD": 767.77,
+              "remaining_size": 63
+            }
+          ]
+        },
+        {
+          "ts_recv_ns": 1793108700036453661,
+          "order_id": 197353976,
+          "sequence": 118977295,
+          "source_actions": "A",
+          "price_USD": 767.37,
+          "size": 40,
+          "bid_before_USD": 767.77,
+          "ask_before_USD": 767.8,
+          "distance_USD": 0.4,
+          "reference_orders": [
+            {
+              "order_id": 197351344,
+              "price_USD": 767.77,
+              "remaining_size": 40
+            },
+            {
+              "order_id": 197351352,
+              "price_USD": 767.77,
+              "remaining_size": 80
+            },
+            {
+              "order_id": 197351408,
+              "price_USD": 767.77,
+              "remaining_size": 25
+            },
+            {
+              "order_id": 197351432,
+              "price_USD": 767.77,
+              "remaining_size": 40
+            },
+            {
+              "order_id": 197351440,
+              "price_USD": 767.77,
+              "remaining_size": 63
+            }
+          ]
+        },
+        {
+          "ts_recv_ns": 1793108700036936205,
+          "order_id": 197354156,
+          "sequence": 118977376,
+          "source_actions": "A",
+          "price_USD": 767.38,
+          "size": 40,
+          "bid_before_USD": 767.77,
+          "ask_before_USD": 767.8,
+          "distance_USD": 0.39,
+          "reference_orders": [
+            {
+              "order_id": 197351344,
+              "price_USD": 767.77,
+              "remaining_size": 40
+            },
+            {
+              "order_id": 197351352,
+              "price_USD": 767.77,
+              "remaining_size": 80
+            },
+            {
+              "order_id": 197351408,
+              "price_USD": 767.77,
+              "remaining_size": 25
+            },
+            {
+              "order_id": 197351432,
+              "price_USD": 767.77,
+              "remaining_size": 40
+            },
+            {
+              "order_id": 197351440,
+              "price_USD": 767.77,
+              "remaining_size": 63
+            }
+          ]
+        }
+      ],
+      "unique_order_ids": 501154,
+      "mean_size": 40.42641782765377,
+      "most_common_sizes": [
+        [
+          40,
+          497379
+        ],
+        [
+          120,
+          1914
+        ],
+        [
+          100,
+          1134
+        ],
+        [
+          20,
+          596
+        ],
+        [
+          80,
+          66
+        ],
+        [
+          90,
+          43
+        ],
+        [
+          1,
+          9
+        ],
+        [
+          25,
+          2
+        ]
+      ],
+      "active_minutes": 360,
+      "top_minutes_after_start": [
+        [
+          5,
+          6094
+        ],
+        [
+          15,
+          5858
+        ],
+        [
+          6,
+          5290
+        ],
+        [
+          51,
+          5226
+        ],
+        [
+          1,
+          5208
+        ]
+      ]
+    },
+    "bid_add/1.90_to_2.10": {
+      "events": 2794,
+      "shares": 5903454,
+      "samples": [
+        {
+          "ts_recv_ns": 1793108703786524115,
+          "order_id": 198210120,
+          "sequence": 119524447,
+          "source_actions": "A",
+          "price_USD": 765.6,
+          "size": 2000,
+          "bid_before_USD": 767.67,
+          "ask_before_USD": 767.69,
+          "distance_USD": 2.07,
+          "reference_orders": [
+            {
+              "order_id": 198202176,
+              "price_USD": 767.67,
+              "remaining_size": 25
+            },
+            {
+              "order_id": 198204568,
+              "price_USD": 767.67,
+              "remaining_size": 80
+            },
+            {
+              "order_id": 198208784,
+              "price_USD": 767.67,
+              "remaining_size": 40
+            },
+            {
+              "order_id": 198209960,
+              "price_USD": 767.67,
+              "remaining_size": 22
+            },
+            {
+              "order_id": 198210036,
+              "price_USD": 767.67,
+              "remaining_size": 40
+            }
+          ]
+        },
+        {
+          "ts_recv_ns": 1793108705062809793,
+          "order_id": 198389440,
+          "sequence": 119632542,
+          "source_actions": "A",
+          "price_USD": 765.63,
+          "size": 120,
+          "bid_before_USD": 767.72,
+          "ask_before_USD": 767.74,
+          "distance_USD": 2.09,
+          "reference_orders": [
+            {
+              "order_id": 198384424,
+              "price_USD": 767.72,
+              "remaining_size": 100
+            },
+            {
+              "order_id": 198386244,
+              "price_USD": 767.72,
+              "remaining_size": 40
+            },
+            {
+              "order_id": 198386260,
+              "price_USD": 767.72,
+              "remaining_size": 64
+            }
+          ]
+        },
+        {
+          "ts_recv_ns": 1793108734091161064,
+          "order_id": 202136756,
+          "sequence": 121851308,
+          "source_actions": "A",
+          "price_USD": 766.0,
+          "size": 2000,
+          "bid_before_USD": 768.04,
+          "ask_before_USD": 768.05,
+          "distance_USD": 2.04,
+          "reference_orders": [
+            {
+              "order_id": 202130388,
+              "price_USD": 768.04,
+              "remaining_size": 100
+            },
+            {
+              "order_id": 202130416,
+              "price_USD": 768.04,
+              "remaining_size": 40
+            },
+            {
+              "order_id": 202131332,
+              "price_USD": 768.04,
+              "remaining_size": 25
+            },
+            {
+              "order_id": 202131560,
+              "price_USD": 768.04,
+              "remaining_size": 40
+            }
+          ]
+        },
+        {
+          "ts_recv_ns": 1793108734502722253,
+          "order_id": 202189904,
+          "sequence": 121885810,
+          "source_actions": "A",
+          "price_USD": 766.0,
+          "size": 2000,
+          "bid_before_USD": 768.05,
+          "ask_before_USD": 768.07,
+          "distance_USD": 2.05,
+          "reference_orders": [
+            {
+              "order_id": 202142728,
+              "price_USD": 768.05,
+              "remaining_size": 40
+            },
+            {
+              "order_id": 202149940,
+              "price_USD": 768.05,
+              "remaining_size": 80
+            },
+            {
+              "order_id": 202189700,
+              "price_USD": 768.05,
+              "remaining_size": 25
+            },
+            {
+              "order_id": 202189736,
+              "price_USD": 768.05,
+              "remaining_size": 40
+            }
+          ]
+        },
+        {
+          "ts_recv_ns": 1793108743587137803,
+          "order_id": 203259636,
+          "sequence": 122517186,
+          "source_actions": "A",
+          "price_USD": 765.81,
+          "size": 120,
+          "bid_before_USD": 767.91,
+          "ask_before_USD": 767.93,
+          "distance_USD": 2.1,
+          "reference_orders": [
+            {
+              "order_id": 203155244,
+              "price_USD": 767.91,
+              "remaining_size": 40
+            }
+          ]
+        }
+      ],
+      "unique_order_ids": 2794,
+      "mean_size": 2112.9040801717965,
+      "most_common_sizes": [
+        [
+          2000,
+          2213
+        ],
+        [
+          4000,
+          363
+        ],
+        [
+          120,
+          210
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          200,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          35,
+          1
+        ]
+      ],
+      "active_minutes": 198,
+      "top_minutes_after_start": [
+        [
+          17,
+          81
+        ],
+        [
+          72,
+          79
+        ],
+        [
+          83,
+          76
+        ],
+        [
+          8,
+          63
+        ],
+        [
+          41,
+          56
+        ]
+      ]
+    },
+    "ask_add/1.90_to_2.10": {
+      "events": 3006,
+      "shares": 6391883,
+      "samples": [
+        {
+          "ts_recv_ns": 1793108724191264190,
+          "order_id": 200837496,
+          "sequence": 121104087,
+          "source_actions": "A",
+          "price_USD": 770.0,
+          "size": 2000,
+          "bid_before_USD": 767.95,
+          "ask_before_USD": 767.98,
+          "distance_USD": 2.02,
+          "reference_orders": [
+            {
+              "order_id": 200764664,
+              "price_USD": 767.98,
+              "remaining_size": 40
+            },
+            {
+              "order_id": 200819888,
+              "price_USD": 767.98,
+              "remaining_size": 25
+            }
+          ]
+        },
+        {
+          "ts_recv_ns": 1793108724552526265,
+          "order_id": 200891308,
+          "sequence": 121138383,
+          "source_actions": "A",
+          "price_USD": 770.0,
+          "size": 2000,
+          "bid_before_USD": 767.95,
+          "ask_before_USD": 767.97,
+          "distance_USD": 2.03,
+          "reference_orders": [
+            {
+              "order_id": 200890540,
+              "price_USD": 767.97,
+              "remaining_size": 40
+            },
+            {
+              "order_id": 200890564,
+              "price_USD": 767.97,
+              "remaining_size": 25
+            },
+            {
+              "order_id": 200890580,
+              "price_USD": 767.97,
+              "remaining_size": 40
+            },
+            {
+              "order_id": 200890588,
+              "price_USD": 767.97,
+              "remaining_size": 100
+            },
+            {
+              "order_id": 200890592,
+              "price_USD": 767.97,
+              "remaining_size": 200
+            }
+          ]
+        },
+        {
+          "ts_recv_ns": 1793108726984271790,
+          "order_id": 201198036,
+          "sequence": 121327657,
+          "source_actions": "A",
+          "price_USD": 770.0,
+          "size": 2000,
+          "bid_before_USD": 767.97,
+          "ask_before_USD": 767.99,
+          "distance_USD": 2.01,
+          "reference_orders": [
+            {
+              "order_id": 201191064,
+              "price_USD": 767.99,
+              "remaining_size": 40
+            },
+            {
+              "order_id": 201191416,
+              "price_USD": 767.99,
+              "remaining_size": 25
+            },
+            {
+              "order_id": 201196756,
+              "price_USD": 767.99,
+              "remaining_size": 20
+            }
+          ]
+        },
+        {
+          "ts_recv_ns": 1793108727023359207,
+          "order_id": 201204972,
+          "sequence": 121331052,
+          "source_actions": "A",
+          "price_USD": 770.0,
+          "size": 2000,
+          "bid_before_USD": 767.96,
+          "ask_before_USD": 767.99,
+          "distance_USD": 2.01,
+          "reference_orders": [
+            {
+              "order_id": 201202440,
+              "price_USD": 767.99,
+              "remaining_size": 126
+            },
+            {
+              "order_id": 201202488,
+              "price_USD": 767.99,
+              "remaining_size": 20
+            },
+            {
+              "order_id": 201202776,
+              "price_USD": 767.99,
+              "remaining_size": 25
+            },
+            {
+              "order_id": 201202868,
+              "price_USD": 767.99,
+              "remaining_size": 40
+            },
+            {
+              "order_id": 201204160,
+              "price_USD": 767.99,
+              "remaining_size": 100
+            }
+          ]
+        },
+        {
+          "ts_recv_ns": 1793108727265794907,
+          "order_id": 201256352,
+          "sequence": 121361257,
+          "source_actions": "A",
+          "price_USD": 770.0,
+          "size": 2000,
+          "bid_before_USD": 767.99,
+          "ask_before_USD": 768.01,
+          "distance_USD": 1.99,
+          "reference_orders": [
+            {
+              "order_id": 201252200,
+              "price_USD": 768.01,
+              "remaining_size": 126
+            },
+            {
+              "order_id": 201252204,
+              "price_USD": 768.01,
+              "remaining_size": 20
+            },
+            {
+              "order_id": 201252240,
+              "price_USD": 768.01,
+              "remaining_size": 25
+            }
+          ]
+        }
+      ],
+      "unique_order_ids": 3006,
+      "mean_size": 2126.3749168330005,
+      "most_common_sizes": [
+        [
+          2000,
+          2445
+        ],
+        [
+          4000,
+          370
+        ],
+        [
+          120,
+          180
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          50,
+          3
+        ],
+        [
+          70,
+          1
+        ],
+        [
+          40,
+          1
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "active_minutes": 202,
+      "top_minutes_after_start": [
+        [
+          20,
+          63
+        ],
+        [
+          24,
+          62
+        ],
+        [
+          1,
+          61
+        ],
+        [
+          19,
+          59
+        ],
+        [
+          11,
+          58
+        ]
+      ]
+    }
+  },
+  "histogram_matches": {
+    "events": {
+      "bid_add": true,
+      "ask_add": true
+    },
+    "shares": {
+      "bid_add": true,
+      "ask_add": true
+    }
+  },
+  "symbol": "SPY",
+  "start": "2026-10-27T09:45:00-04:00",
+  "end": "2026-10-27T15:45:00-04:00",
+  "method": "Separate live-order ledger with order-count price levels and heaps; compare pre-source-message best prices and ordinary A classification",
+  "limitation": "Same raw feed, not independent vendor quotes. First five examples per band are illustrative, not a random sample. Distinct IDs do not identify distinct traders or strategies."
+}

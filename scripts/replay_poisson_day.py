@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay one instrument-day, fit six Poisson rates, and plot diagnostics.
+"""Replay one instrument-day, fit six Poisson rates, and summarize share flows.
 
 Run from the repository root:
     .venv/bin/python scripts/replay_poisson_day.py --date 2026-10-27
@@ -46,6 +46,27 @@ class DayAnalysis:
     bins: list[dict]
     second_counts: np.ndarray
     second_exposure_ns: np.ndarray
+    second_shares: np.ndarray
+
+
+def share_statistics(counts: dict[str, int], shares: dict[str, int], seconds: float) -> dict:
+    """Descriptive quantity statistics; shares/second is not a Poisson intensity.
+
+    Event marks are accumulated once from Event.record.size. In particular,
+    an execution's linked cancellation does not add a second share quantity.
+    Empty streams have an undefined mean event size, not a zero-sized event.
+    """
+    return {
+        "shares": shares,
+        "shares_per_second": {
+            stream: shares[stream] / seconds if seconds > 0 else None
+            for stream in STREAMS
+        },
+        "mean_event_size_shares": {
+            stream: shares[stream] / counts[stream] if counts[stream] else None
+            for stream in STREAMS
+        },
+    }
 
 
 def valid_quote(quote: dict[str, int] | None) -> bool:
@@ -85,7 +106,8 @@ def analyze_steps(
     """Stream replay steps into counts and valid exposure without retaining orders.
 
     Replay itself retains the live book. Counts include all price levels and
-    both replacement legs, with one count per classified arrival, not shares.
+    both replacement legs, with one count per classified arrival. Share
+    quantities are accumulated separately from each arrival's size mark.
     A group's arrivals are eligible only with a valid pre-group quote and no
     snapshot/reset. Exposure uses the post-group quote until the next group.
     All groups share their pre-group observation mask; intermediate quotes
@@ -101,12 +123,14 @@ def analyze_steps(
         raise ValueError("Session boundaries must fall on whole seconds.")
     n_seconds = (end_ns - start_ns) // SECOND
     counts = np.zeros((n_seconds, len(STREAMS)), dtype=np.int64)
+    shares = np.zeros_like(counts)
     exposure = np.zeros(n_seconds, dtype=np.int64)
     source = None
     first_ts = previous_ts = None
     run_start = None
     groups = raw = eligible_groups = 0
     excluded = Counter()
+    excluded_shares = Counter()
     started = monotonic()
 
     for step in steps:
@@ -139,9 +163,13 @@ def analyze_steps(
                 raise ValueError("Event receive timestamp is outside its replay interval.")
             if start_ns <= event_ts < end_ns:
                 if eligible:
-                    counts[(event_ts - start_ns) // SECOND, STREAM_INDEX[event.stream]] += 1
+                    row = (event_ts - start_ns) // SECOND
+                    column = STREAM_INDEX[event.stream]
+                    counts[row, column] += 1
+                    shares[row, column] += int(event.record.size)
                 else:
                     excluded[event.stream] += 1
+                    excluded_shares[event.stream] += int(event.record.size)
         if eligible and start_ns <= timestamp < end_ns:
             eligible_groups += 1
 
@@ -175,6 +203,7 @@ def analyze_steps(
         bin_exposure[name] = int(exposure[left:right].sum()) / SECOND
     fitted = fit_poisson(bin_counts, bin_exposure)
     total_counts = dict(zip(STREAMS, map(int, counts.sum(axis=0))))
+    total_shares = dict(zip(STREAMS, map(int, shares.sum(axis=0))))
     seconds = int(exposure.sum()) / SECOND
     pooled = fit_poisson({"session": total_counts}, {"session": seconds})["session"]
     bins = []
@@ -196,6 +225,11 @@ def analyze_steps(
             "rates_per_second": fit.rates_per_second,
             "full_observed_seconds": int(full.sum()),
             "fano_1s_counts": fano,
+            **share_statistics(
+                fit.counts,
+                dict(zip(STREAMS, map(int, shares[left:right].sum(axis=0)))),
+                fit.exposure_seconds,
+            ),
         })
     summary = {
         "analysis_start": start.isoformat(),
@@ -212,12 +246,15 @@ def analyze_steps(
         "valid_exposure_seconds": seconds,
         "coverage_fraction": seconds / n_seconds,
         "excluded_arrivals": dict(excluded),
+        "excluded_shares": dict(excluded_shares),
         "counts": total_counts,
         "constant_rates_per_second": pooled.rates_per_second,
+        **share_statistics(total_counts, total_shares, seconds),
+        "share_interpretation": "Cumulative classified share flow, not unique shares or current depth. Replacements contribute cancel and add legs. Execution shares come from F once; its linked C is not another cancellation. Shares/second is a descriptive flow rate, not a Poisson event intensity.",
         "bin_minutes": bin_minutes,
         "interpretation": "Same-day descriptive fits, not held-out forecasts. Overdispersion can reflect batching, varying intensity, or dependence; it does not establish Hawkes excitation.",
     }
-    return DayAnalysis(summary, bins, counts, exposure)
+    return DayAnalysis(summary, bins, counts, exposure, shares)
 
 
 def plot_diagnostics(result: DayAnalysis, output: Path, title: str) -> None:
@@ -300,6 +337,22 @@ def plot_diagnostics(result: DayAnalysis, output: Path, title: str) -> None:
     fig.savefig(output / "dispersion.png")
     plt.close(fig)
 
+    fig, axes = panel_figure(f"{width}-minute share flows vs constant session share flows")
+    for stream, ax in zip(STREAMS, axes):
+        rates = [b["shares_per_second"][stream] if b["shares_per_second"][stream] is not None
+                 else np.nan for b in result.bins]
+        ax.plot(xs, rates, marker="o", ms=3, color=colors[stream.split("_")[0]],
+                label="Share quantity / valid seconds in bin")
+        ax.axhline(result.summary["shares_per_second"][stream],
+                   color="#6b7280", ls="--", label="Constant session share flow")
+        ticks = xs[::max(1, len(xs) // 6)]
+        ax.set_xticks(ticks, [result.bins[i]["time_bin"].split("-")[0][:5] for i in ticks])
+        ax.set(title=stream, xlabel="America/New_York", ylabel="Shares / valid second")
+        ax.grid(alpha=.15)
+        ax.legend(fontsize=8)
+    fig.savefig(output / "share_flow_comparison.png")
+    plt.close(fig)
+
 
 def resolve_session(args, config: dict) -> tuple[datetime, datetime]:
     day = datetime.strptime(args.date, "%Y-%m-%d").date()
@@ -377,12 +430,16 @@ def main() -> None:
     (output / "summary.json").write_text(json.dumps(result.summary, indent=2) + "\n")
     (output / "time_bins.json").write_text(json.dumps(result.bins, indent=2) + "\n")
     np.savez_compressed(output / "one_second_counts.npz", counts=result.second_counts,
+                        shares=result.second_shares,
                         exposure_ns=result.second_exposure_ns,
                         streams=np.array(STREAMS), start_ns=_to_ns(start))
     print(json.dumps({"output_dir": str(output.resolve()),
                       "coverage_fraction": result.summary["coverage_fraction"],
                       "counts": result.summary["counts"],
-                      "lambda_per_second": result.summary["constant_rates_per_second"]}, indent=2))
+                      "lambda_per_second": result.summary["constant_rates_per_second"],
+                      "shares": result.summary["shares"],
+                      "shares_per_second": result.summary["shares_per_second"],
+                      "mean_event_size_shares": result.summary["mean_event_size_shares"]}, indent=2))
 
 
 if __name__ == "__main__":

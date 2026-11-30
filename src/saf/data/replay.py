@@ -30,19 +30,28 @@ class ReplayStep:
     events: list[Event]
     quote_before: dict[str, int] | None
     quote_after: dict[str, int] | None
+    # Optional references before each event's entire source message, aligned
+    # with events. A replacement add uses the quote before its C/A message.
+    event_quotes_before: list[dict[str, int] | None] | None = None
 
 
-def replay_records(records: Iterable[db.MBOMsg]) -> Iterator[ReplayStep]:
+def replay_records(
+    records: Iterable[db.MBOMsg], *, capture_event_quotes: bool = False,
+) -> Iterator[ReplayStep]:
     """Yield one ReplayStep per F_LAST-completed group, in input order.
 
     Input: raw records, for example iter_mbo("local.dbn.zst").
-    Output: ReplayStep objects; one can contain zero, one, or two Events.
+    Output: ReplayStep objects; one can contain zero or more Events.
     Books and pending buffers are keyed by (publisher, instrument, channel).
     Clearing a completed pending buffer does not clear resting orders.
+    capture_event_quotes derives pre-source-message quotes from the native
+    XNAS record order, not just the previous F_LAST. It does not emit partial
+    ReplaySteps or change the group's quote_before/quote_after contract.
     """
     books: dict[tuple[int, int, int], OrderBook] = {}
     pending: dict[tuple[int, int, int], list[db.MBOMsg]] = {}
     quotes: dict[tuple[int, int, int], dict[str, int] | None] = {}
+    references: dict[tuple[int, int, int], dict[int, dict[str, int] | None]] = {}
 
     for record in records:
         key = (
@@ -55,6 +64,15 @@ def replay_records(records: Iterable[db.MBOMsg]) -> Iterator[ReplayStep]:
             books[key] = OrderBook()
 
         batch = pending.setdefault(key, [])
+        if capture_event_quotes:
+            refs = references.setdefault(key, {})
+            if not batch:
+                ref = quotes.get(key)
+            elif int(batch[-1].sequence) != int(record.sequence):
+                ref = books[key].quote()
+            else:
+                ref = refs[id(batch[-1])]
+            refs[id(record)] = ref
         batch.append(record)
 
         # Every record reaches the book, including records without F_LAST.
@@ -65,6 +83,10 @@ def replay_records(records: Iterable[db.MBOMsg]) -> Iterator[ReplayStep]:
 
         events = classify_event(batch)
         quote_before = quotes.get(key)
+        event_quotes = None
+        if capture_event_quotes:
+            refs = references.pop(key)
+            event_quotes = [refs[id(event.record)] for event in events]
 
         # Keep internal quote history independent of returned dictionaries.
         quotes[key] = None if quote_after is None else quote_after.copy()
@@ -75,6 +97,7 @@ def replay_records(records: Iterable[db.MBOMsg]) -> Iterator[ReplayStep]:
             events=events,
             quote_before=quote_before,
             quote_after=quote_after,
+            event_quotes_before=event_quotes,
         )
 
     if pending:

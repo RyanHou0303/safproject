@@ -1,0 +1,75 @@
+{
+  "input": "distance_histogram.json",
+  "weight_unit": "shares",
+  "weighting": "Share-weighted log likelihood: sum(add_size * log P(distance)); shares within an order are not independent observations",
+  "price_step_USD": "0.01",
+  "minimum_tail_weight": 1000,
+  "cutoff_method": "Fixed cutoff",
+  "parameter_bounds": "Power-law alpha in (1.000001, min(1000,500/log(max(2,xmin)))); cutoff search excludes boundary optima. Rounded lognormal uses mu=log(xmin-.5)-a*sigma^2 with a=[-100,200], log(sigma)=[-4,5]. Boundary fits require further investigation; a truncated lognormal can approach a power-law limit.",
+  "near_power_law_limit_flag": "For lognormal, log-density quadratic variation 0.5*(log(max(x)/min(x))/sigma)^2 < 0.01 across observed tail; a shape/identifiability diagnostic, not a significance test.",
+  "interpretation": "Same-sample descriptive comparison conditional on the chosen cutoff. No bootstrap goodness-of-fit p-values, dependence correction, confidence intervals, or held-out test. Lowest AIC does not establish that any model fits adequately. Price step is a measurement unit, not verified venue tick size.",
+  "groups": {
+    "bid_add": {
+      "xmin_steps": 1,
+      "n_tail": 90141747,
+      "alpha": 1.4241454588377023,
+      "KS": 0.12110137958158199,
+      "n_positive": 90141747,
+      "tail_fraction_of_positive": 1.0,
+      "models": {
+        "power_law": {
+          "parameters": {
+            "alpha": 1.4241454588377023
+          },
+          "log_likelihood": -335682830.4587539,
+          "AIC": 671365662.9175078,
+          "KS": 0.12110137958158199,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 0.0,
+          "log_likelihood_ratio_vs_power_law": 0.0
+        }
+      },
+      "cutoff_scan": [
+        {
+          "xmin_steps": 1,
+          "n_tail": 90141747,
+          "alpha": 1.4241454588377023,
+          "KS": 0.12110137958158199
+        }
+      ],
+      "xmin_USD": 0.01
+    },
+    "ask_add": {
+      "xmin_steps": 1,
+      "n_tail": 86052399,
+      "alpha": 1.4182874163523933,
+      "KS": 0.14314941352220675,
+      "n_positive": 86052399,
+      "tail_fraction_of_positive": 1.0,
+      "models": {
+        "power_law": {
+          "parameters": {
+            "alpha": 1.4182874163523933
+          },
+          "log_likelihood": -324384591.1282809,
+          "AIC": 648769184.2565618,
+          "KS": 0.14314941352220675,
+          "numerical_boundary": false,
+          "near_power_law_limit": false,
+          "delta_AIC": 0.0,
+          "log_likelihood_ratio_vs_power_law": 0.0
+        }
+      },
+      "cutoff_scan": [
+        {
+          "xmin_steps": 1,
+          "n_tail": 86052399,
+          "alpha": 1.4182874163523933,
+          "KS": 0.14314941352220675
+        }
+      ],
+      "xmin_USD": 0.01
+    }
+  }
+}
