@@ -1,0 +1,59 @@
+% ============================================================
+%  Shared LaTeX math macros  --  PDF output
+%  Pulled in by ../_metadata.yml  ->  format.pdf.include-in-header
+%  Keep in sync with _macros-mathjax.html (HTML/MathJax copy).
+%  Portable subset: \newcommand + \operatorname only
+%  (no \DeclareMathOperator / mathtools, so the same definitions
+%   can be mirrored verbatim into notebooks for the editor preview).
+% ============================================================
+
+%% ---- number sets ----
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+
+%% ---- probability ----
+\newcommand{\E}{\mathbb{E}}                 % \E[X]
+\newcommand{\Prob}{\mathbb{P}}             % \Prob(A)
+\newcommand{\Normal}{\mathcal{N}}          % \Normal(0,\Sigma)
+\newcommand{\ind}{\mathbf{1}}             % indicator
+\newcommand{\iid}{\overset{\text{i.i.d.}}{\sim}}
+\newcommand{\indep}{\perp\!\!\!\perp}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Corr}{\operatorname{Corr}}
+\newcommand{\Bias}{\operatorname{Bias}}
+\newcommand{\MSE}{\operatorname{MSE}}
+\newcommand{\plim}{\operatorname*{plim}}
+
+%% ---- optimization (starred => limits sit underneath in display math) ----
+\newcommand{\argmin}{\operatorname*{arg\,min}}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\newcommand{\esssup}{\operatorname*{ess\,sup}}
+\newcommand{\essinf}{\operatorname*{ess\,inf}}
+% \min \max \sup \inf \lim \det are built in -- do not redefine
+
+%% ---- linear algebra ----
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\T}{^{\mathsf{T}}}             % transpose:  X\T
+\newcommand{\inv}{^{-1}}
+\newcommand{\vecop}{\operatorname{vec}}    % (\vec is the arrow accent; use \vecop for the operator)
+
+%% ---- delimiters (auto-sized) ----
+\newcommand{\abs}[1]{\left\lvert #1 \right\rvert}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\set}[1]{\left\{ #1 \right\}}
+\newcommand{\ceil}[1]{\left\lceil #1 \right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1 \right\rfloor}
+\newcommand{\inner}[2]{\left\langle #1,\, #2 \right\rangle}
+
+%% ---- misc ----
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dif}{\,\mathrm{d}}            % \int f(x)\dif x
+\newcommand{\deriv}[2]{\frac{\dif #1}{\dif #2}}
+\newcommand{\pderiv}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\hSig}{\widehat{\Sigma}}

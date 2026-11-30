@@ -5,6 +5,7 @@ This project studies whether clustered order arrivals improve prediction of the 
 We will reconstruct Nasdaq limit order books, study limit-order placement distances, and compare a Poisson queueing model, a queue-reactive model, and a Hawkes-driven model. A queue-imbalance logistic regression will serve as a predictive benchmark.
 
 **Current status (November 30, 2026):** prototype modules exist for local MBO ingestion, order-book replay, six-stream event classification, basic features, next-mid-price-move labels, a logistic benchmark, Poisson rate estimation, configurable time-bin counts, and counts conditional on pre-event queue sizes. The synthetic test suite has **81 passing tests**. A one-day streaming replay/Poisson pipeline computes valid exposure, event counts, share quantities, mean event sizes, and descriptive comparison plots. Placement scripts compare event and share weights, fit discrete tails, and cross-check ordinary-add references against a separate order-ID ledger; see the [placement findings](#spy-placement-findings-october-27-2026) and figures below. Classification supports multiple source-message sequences within one `F_LAST` group. We are preparing the queue-reactive model: state-conditioned counts exist, but state exposure and conditional rate estimation are not implemented. Validation against independent provider quotes, Parquet output, Hawkes models, and the shared simulator remain pending. The research scope and December 1 checkpoint come from `proposal_v2.pdf`; the sections below distinguish current prototypes from the remaining implementation plan.
+**Current status (November 29, 2026):** prototype modules exist for local MBO ingestion, order-book replay, six-stream event classification, basic features, next-mid-price-move labels, a logistic benchmark, Poisson rate estimation, configurable time-bin counts, and counts conditional on pre-event queue sizes. The synthetic test suite has **80 passing tests**. A one-day streaming replay/Poisson pipeline now computes valid exposure and produces descriptive comparison plots; see below. Classification supports multiple source-message sequences within one `F_LAST` group. Queue-reactive rates are implemented: a streaming pass records state exposure and best-quote arrival counts per (spread group, best-bid size, best-ask size) state, and `models/queue_reactive.py` fits `count / state exposure seconds` with sparse-state fallback and a held-out evaluation. A multivariate Hawkes model (`models/hawkes.py`, sum-of-exponentials kernels, time-of-day baseline, instrument × stream dimensions) fits on the event logs with validation-selected decays and time-rescaling diagnostics. All three arrival models and the logistic benchmark have been fitted on a 30-day SPY sample and scored on held-out validation days (see [SPY 30-day results](#spy-30-day-results-training-and-validation-days)). Independent reconstruction validation, the shared simulator, and simulated next-move forecasts remain pending. The research scope and December 1 checkpoint come from `proposal_v2.pdf`; the sections below distinguish current prototypes from the remaining implementation plan.
 
 **Start here:** [Code guide: inputs, outputs, and key classes](docs/code_examples.md). It explains `Order`, `OrderBook`, `Event`, `ReplayStep`, `Label`, `PoissonBin`, and `QueueState`, with one runnable synthetic example connecting the implemented modules. No market-data download is needed.
 
@@ -248,6 +249,40 @@ Selected cutoffs are **$19.06 bid** and **$19.10 ask**, with exponents **3.814**
 
 These one-day results distinguish **order placement**, **added share flow**, and **resting book shape**. CFM's [Potters–Bouchaud study](https://www.cfm.com/wp-content/uploads/2022/12/199-2002-more-statistical-properties-of-order-books-and-price-impact.pdf) studies SPY/QQQ/MSFT incoming-order distances in Figure 1 and average resting depth in Figure 2; the latter is not our cumulative added-share histogram. The [Bouchaud–Mezard–Potters study](https://www.cfm.com/wp-content/uploads/2022/12/255-2002-statistical-propertes-of-stock-order-books-empiricals-results-and-model.pdf) separately analyzes order frequencies and size conditional on distance, and uses a shifted power-law form for placement. Our current pure-power-law fits do not reproduce all those definitions or establish or rule out power-law behavior across days. Independent quote checks, multi-day stability, and shifted/truncated alternatives remain follow-up work.
 
+### SPY 30-day results (training and validation days)
+
+**Sample.** Nasdaq `XNAS.ITCH` SPY MBO, 30 sessions from 2026-10-16 to 2026-11-27 (11-27 is a half day), 09:45–15:45 New York time. `configs/spy_30d.csv` splits them chronologically into 20 training days (10-16 to 11-12), 5 validation days (11-13 to 11-19) and 5 test days (11-20 to 11-27). The split is provisional, and test days are never loaded. Every day has 100% valid-quote coverage under the stated mask, and all per-day cross-checks pass.
+
+**Reproduce.**
+
+```bash
+.venv/bin/python scripts/process_days.py --symbol SPY --all --jobs 6     # ~3-4 h; writes every per-day input to data/processed/spy_30d/SPY_<date>/
+# then run notebooks/01_spy_30d_analysis.ipynb top to bottom (~80 min, ~7 GB peak; the all-level Hawkes cell is ~70 min)
+```
+
+Tables and figures go to `artifacts/spy_30d/{tables,figures}`; fitted Hawkes models go to `artifacts/spy_30d/hawkes_*.json`. `process_days.py` writes every file the notebook reads (`summary.json`, `time_bins.json`, `seconds.npz`, `grid.npz`, `placement.npz`, `queue_reactive.npz`, `events.parquet`, `events_meta.json`). Regenerating a day reproduces the existing files exactly (checked on 10-27).
+
+**Held-out arrival-model comparison** (eight best-quote streams; validation log-likelihood gain per validation second over a constant rate per stream):
+
+| Model | Gain (nats/s) | Notes |
+|---|---:|---|
+| Poisson, time-of-day rate | 16.6 | 15-minute bins |
+| Queue-reactive (147 states) | 22.9 | spread × best-bid × best-ask size; flattens beyond 8 buckets per side |
+| Queue-reactive × time of day | 39.3 | effects roughly additive |
+| Hawkes, 9 timescales (selected) | 471.9 | 3 fast timescales: 471.2 with half the parameters |
+
+Hawkes counts events after the tie policy (25.26M validation events) and queue-reactive counts raw rows (25.64M), so the comparison is approximate, most of all for executions. Hawkes beats time of day on every validation day and stream.
+
+**Findings.**
+
+- **Excitation dominates.** Almost all the Hawkes gain sits at the 0.3 ms timescale. The strongest links are trades exciting the opposite side of the book: an aggressive buy triggers about 1.3 bid joins, 0.6 bid improvements and 0.6 bid cancels. The branching matrix's spectral radius is 0.97 (near-critical), and about 96% of events are attributed to excitation. Time-rescaling KS statistics fall from 0.28–0.44 (Poisson) to 0.04–0.09. Executions remain overdispersed (residual variance 1.7–2.0). The six-stream all-level model behaves the same way: spectral radius 0.98, and KS falls from 0.36–0.59 to 0.06–0.17.
+- **Queue state matters most through the spread.** At 1 tick, executions are several times more frequent and cancellations rise about threefold with own-queue size. Joins depend on both queue sizes. Cancellations depend more on time of day than on queue state.
+- **Next mid move is weakly predictable.** Queue imbalance improves validation log loss by 1.6% over the base rate (5/5 days). Spread context and recent order flow add 0.07%. The up-move probability rises from 0.35 to 0.65 across the imbalance range, steeper at the extremes than a linear logistic term allows.
+- **Counts are strongly overdispersed.** The within-bin Fano factor is about 60 for additions and cancellations and about 6.5 for executions. Day-to-day activity varies about 8×, more than intraday seasonality, and the validation days are busier than most training days.
+- **Placement distances are not power-law tailed.** About 59% of behind-the-best additions sit at 32–46 ticks, with further fixed-offset clusters near 180, 550, 2,000 and 5,500 ticks. KS tests reject the fitted tails (bid xmin 6,170, α 2.48; ask xmin 1,380, α 2.54), which in any case cover under 0.1% of additions.
+
+**Execution size and new limit orders.** We extended the SPY Hawkes model by allowing small and large executions to affect subsequent arrivals differently. The median execution size over 20 training days was 40 shares on each side, so we used ≤40 versus >40 shares and froze both models before scoring. The extension improved the log likelihood for new orders at or inside the best quotes on all five validation days and all five test days, gaining 0.539 and 0.541 nats per 1,000 new orders, respectively. On every test day, scores improved for orders joining either best quote but fell for orders raising the best bid. [Method and daily results](https://github.com/RyanHou0303/safproject/tree/68e9e8af7a5f2f6b5e43ad66bcb6fa8ae39e0fc5/docs/results/spy_execution_size)
+
 ### Implementation progress
 
 | Component | Current progress |
@@ -271,11 +306,26 @@ Automated tests use hand-built messages or synthetic examples. The one-day pipel
 
 ### Where we continue next
 
-1. Measure valid time spent in each `(bid_size, ask_size)` state, splitting intervals at time-bin boundaries and accounting for initialization, gaps, and session end. A state can have positive exposure even when no events arrive there.
-2. Fit queue-reactive rates using `count / state exposure seconds`; decide state grouping and how to handle rarely observed or unseen states. Do not divide each state's count by the entire 15-minute bin.
-3. Implement Hawkes fitting and diagnostics using the original six timestamped streams, then connect the arrival models to the shared queue simulator.
+**Decisions needed (team):**
 
-Before using these models for research results, validate a small real instrument-day and freeze a common event-selection policy and observation mask.
+1. Confirm the 20/5/5 split before validation numbers are reported. Test days stay unloaded until model choices are frozen.
+2. Placement clusters: model them as point masses on a smooth background, exclude them, or restrict the tail study to 1–30 ticks.
+3. Queue-reactive buckets: 8 per side is recommended (the gain flattens after 8). Also decide whether replacement legs and multi-level sweep fills belong in the best-quote streams.
+4. Hawkes decay set for simulation: "3 fast" (0.3 ms–0.3 s) loses under 0.2% of the likelihood for half the parameters. Also decide whether to enforce stability, since fits are near-critical.
+
+**Implementation, in order:**
+
+1. **Shared queue simulator.** Drive the best queues with each arrival model (Poisson time of day, queue-reactive × time of day, Hawkes) and shared size, placement and price-reset rules. `hawkes.simulate()` provides Ogata thinning; Hawkes paths start from history available at the forecast time.
+2. **Forecasts and evaluation.** Simulate to the next mid-price change from each validation forecast point. Score upward probabilities against the logistic benchmark by log loss, Brier score and calibration, with day-blocked uncertainty. This answers the project's main question.
+3. **Model refinements that the diagnostics point to:**
+   - a Hawkes baseline that depends on queue state (combining the queue-reactive and Hawkes effects, which capture different structure);
+   - a day-level intensity scale for the baseline (activity shifts about 8× across days);
+   - size marks or a sweep-aware treatment for executions, whose residuals remain overdispersed;
+   - a nonlinear imbalance term for the logistic benchmark.
+4. **More instruments.** Process QQQ and other relative-tick-size regimes with `scripts/process_days.py --symbol ...`, then fit jointly by adding them to `HAWKES_SYMBOLS` (dimensions are instrument × stream).
+5. **Pipeline hygiene.**
+   - Move the slow Hawkes fits (about 70 min for the all-level model) into a script that caches results for the notebook.
+   - Independently validate a reconstructed day against provider best quotes.
 
 ### Event streams and the remaining data contract
 
@@ -414,7 +464,7 @@ flowchart TD
     Exposure -.-> Poisson
     StateCounts --> QR["Queue-reactive rate estimation<br/>Pending"]
     Exposure -.-> QR
-    Events --> Hawkes["Hawkes fitting and diagnostics<br/>Pending"]
+    Events --> Hawkes["Hawkes fitting and diagnostics<br/>Prototype"]
     Poisson --> Simulator["Shared queue simulator<br/>Pending"]
     QR --> Simulator
     Hawkes --> Simulator
@@ -435,8 +485,8 @@ flowchart TD
 
     classDef prototype fill:#dcfce7,stroke:#16a34a,color:#14532d;
     classDef pending fill:#f3f4f6,stroke:#9ca3af,color:#374151;
-    class Ingest,Replay,Book,Events,Features,Labels,Logistic,Poisson,Binning,StateCounts prototype;
-    class Raw,Exposure,QR,Hawkes,Simulator,Regimes,Evaluation,Tails,Validation,Report pending;
+    class Ingest,Replay,Book,Events,Features,Labels,Logistic,Poisson,Binning,StateCounts,Hawkes prototype;
+    class Raw,Exposure,QR,Simulator,Regimes,Evaluation,Tails,Validation,Report pending;
 ```
 
 Start with **one instrument and one training day**. After reconstruction passes its checks, expand to a small pilot with separate training and validation subsets drawn from their respective full-sample splits. Keep test days outside the pilot, then process the full sample. Model development can proceed in parallel once the data interfaces and a small fixture are stable.
