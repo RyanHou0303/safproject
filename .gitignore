@@ -15,3 +15,10 @@ __pycache__/
 /.quarto/
 **/*.quarto_ipynb
 /logs/
+
+# Quarto render byproducts (reports)
+/reports/*_files/
+/reports/draft.tex
+/_environment.local
+
+/_*.local

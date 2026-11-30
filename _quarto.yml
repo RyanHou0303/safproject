@@ -3,6 +3,7 @@ project:
   type: default
   render:
     - "reports/*.qmd"
+    - "reports/*.ipynb"
 
 execute:
   freeze: auto

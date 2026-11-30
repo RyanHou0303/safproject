@@ -1,0 +1,18 @@
+%% NeurIPS title block (replaces Quarto's default title.tex partial).
+%% Authors come from the notebook front matter (`author:` list with name,
+%% affiliations, email). The neurips style separates authors with \And.
+$if(title)$
+\title{$title$}
+$endif$
+\author{%
+$for(by-author)$
+  $it.name.literal$ \\
+$for(it.affiliations)$
+  $it.name$ \\
+$endfor$
+$if(it.email)$
+  \texttt{$it.email$} \\
+$endif$
+$sep$  \And
+$endfor$
+}
