@@ -19,6 +19,7 @@ __pycache__/
 # Quarto render byproducts (reports)
 /reports/*_files/
 /reports/draft.tex
+/reports/final_paper.tex
 /_environment.local
 
 /_*.local
