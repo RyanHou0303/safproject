@@ -1,6 +1,6 @@
 # Order Flow and Price Prediction across Liquidity Regimes on Nasdaq
 
-This project asks whether modelling how order arrivals cluster helps predict the **direction of the next mid-price move**, beyond intraday seasonality and queue imbalance, and whether that varies with relative tick size and liquidity. We reconstruct Nasdaq order books from Databento MBO data, fit three arrival models (Poisson time of day, queue-reactive, multivariate Hawkes), turn each into next-move forecasts with one shared queue simulator, and compare them with a queue-imbalance logistic benchmark on held-out days.
+This project asks whether modelling how order arrivals cluster helps predict the **direction of the next mid-price move**, beyond intraday seasonality and queue imbalance, and whether that varies with relative tick size and liquidity. The study compares three Nasdaq instruments that span the tick-size range: SPY (small relative tick), NVDA (middle) and KO (large). We reconstruct Nasdaq order books from Databento MBO data, fit three arrival models (Poisson time of day, queue-reactive, multivariate Hawkes), turn each into next-move forecasts with one shared queue simulator, and compare them with a queue-imbalance logistic benchmark on held-out days.
 
 Further documentation lives in [`docs/`](#documentation).
 
@@ -8,30 +8,36 @@ Further documentation lives in [`docs/`](#documentation).
 
 **Done.**
 
-- Replay of Nasdaq MBO data into order books, six-stream event classification, and per-day processing with cross-checks (`scripts/process_days.py`). SPY: 30 days processed, 100% valid-quote coverage, every cross-check passes.
-- All three arrival models and the logistic benchmark fitted on 20 SPY training days and scored on 5 validation days. The 20/5/5 chronological split is confirmed; the 5 test days stay unloaded until model choices are frozen.
-- A shared best-queue simulator turns each arrival model into next-move forecasts, scored against the benchmark on the same 20,000 validation points.
+- Replay of Nasdaq MBO data into order books, six-stream event classification, and per-day processing with cross-checks (`scripts/process_days.py`). **SPY, NVDA and KO: 30 days each processed**, 100% valid-quote coverage, every cross-check passes.
+- All three arrival models and the logistic benchmark fitted on 20 training days and scored on 5 validation days, **for each of SPY, NVDA and KO** (notebooks `01`–`03`), and compared across the three in `04_cross_asset_comparison.ipynb`. The 20/5/5 chronological split is confirmed; the 5 test days stay unloaded until model choices are frozen.
+- A shared best-queue simulator turns each arrival model into next-move forecasts, scored against the benchmark on the same 20,000 validation points per symbol.
 - 121 passing synthetic tests.
 - Report scaffolding: a 3-page progress draft and the full paper in NeurIPS format (`reports/`).
 
-**NVDA processed.** NVDA raw data for the same 30 sessions arrived on 2026-12-01; all 30 days are processed into `data/processed/nvda_30d/` with every cross-check passing (100% valid-quote coverage). The analysis has not been run on NVDA yet.
+**Three instruments across the tick-size range** (Nasdaq-only book, training and validation days):
 
-**Headline results (SPY validation days).** Arrival models, log-likelihood gain per second over a constant rate:
+| | SPY | NVDA | KO |
+|---|---:|---:|---:|
+| Mean price | $756 | $193 | $95 |
+| Relative tick | 0.13 bp | 0.52 bp | 1.05 bp |
+| Time at a 1-tick spread | 17% | 30% | 71% |
+| Events per day (median) | 18.2M | 10.9M | 0.63M |
 
-| Poisson time of day | Queue-reactive | Queue-reactive × time of day | Hawkes |
-|---:|---:|---:|---:|
-| 16.6 | 22.9 | 39.3 | 471.9 |
+**Headline results (validation days).** Arrival models, Hawkes log-likelihood gain over a constant rate, and next-move forecasts as log-loss gain against the queue-imbalance benchmark (95% CI from resampling days):
 
-Next-move forecasts:
+| | SPY | NVDA | KO |
+|---|---:|---:|---:|
+| Hawkes gain per best-quote event (nats) | 2.0 | 2.3 | 3.5 |
+| Imbalance benchmark vs. base rate (log loss) | 1.6% better | 1.6% better | 3.2% better |
+| Simulated Hawkes vs. benchmark | −0.0024 [−0.0041, −0.0007] | +0.0009 [−0.0007, +0.0024] | −0.0040 [−0.0070, −0.0009] |
+| Simulated Poisson vs. benchmark | −0.0061 | −0.0064 | −0.0131 |
+| Simulated queue-reactive vs. benchmark | −0.0450 | −0.0152 | −0.0234 |
 
-| Forecast | Log loss | AUC | Gain vs. imbalance (nats) | 95% CI, resampling days |
-|---|---:|---:|---:|:---:|
-| Logistic: imbalance (benchmark) | 0.6823 | 0.587 | — | — |
-| Simulated: Hawkes | 0.6847 | 0.585 | −0.0024 | [−0.0041, −0.0007] |
-| Simulated: Poisson time of day | 0.6885 | 0.584 | −0.0061 | [−0.0085, −0.0038] |
-| Simulated: queue-reactive × time of day | 0.7273 | 0.585 | −0.0450 | [−0.0511, −0.0386] |
+- **Clustering explains arrivals for every symbol**, and more per event as the tick grows. Hawkes is far ahead of time-of-day and queue-reactive rates everywhere.
+- **No simulated forecast clearly beats queue imbalance.** Hawkes is the best simulated model on every symbol: a statistical tie for NVDA, a narrow loss for SPY and KO. The losses are calibration, not ranking; simulated forecasts rank points as well as the benchmark.
+- **The spread state matters more than the symbol.** Every simulator loses at a 1-tick spread on every symbol. At 2 ticks, Hawkes and Poisson beat the benchmark for NVDA and KO. KO spends 71% of its time at 1 tick and loses overall; NVDA, mostly at 2 ticks, ties. SPY is the exception: Hawkes loses narrowly at every spread. The SPY diagnosis (2026-12-01) traced the 1-tick weakness to clustered same-side cancellations, such as a quote withdrawn in several steps, which models driven only by the current book cannot produce.
 
-Hawkes fits order arrivals far better than the other models, but no simulated forecast yet beats the imbalance benchmark. All forecasts rank points equally well; the gap is calibration. A diagnosis (2026-12-01) traced it to clustered same-side cancellations, such as a quote being withdrawn in several steps. Models whose rates depend only on the current book cannot produce these runs, so the imbalance they start from fades too slowly. This is evidence for the project's hypothesis rather than a simulator bug. Full tables, findings, and the diagnosis: [docs/results_spy_30d.md](docs/results_spy_30d.md).
+Full tables: [docs/results_cross_asset_30d.md](docs/results_cross_asset_30d.md) (three-asset comparison) and [docs/results_spy_30d.md](docs/results_spy_30d.md) (SPY detail and the calibration diagnosis).
 
 **Decisions needed (team).**
 
@@ -41,11 +47,11 @@ Hawkes fits order arrivals far better than the other models, but no simulated fo
 
 **Next steps, in order.**
 
-1. **Model the clustering that the simulators miss:** a Hawkes model whose baseline depends on queue state, or order-level queues where a withdrawal removes whole orders. A quick recalibration check on validation days will show how much is lost purely to calibration.
+1. **Model the clustering that the simulators miss, aimed at the 1-tick regime:** a Hawkes model whose baseline depends on queue state, or order-level queues where a withdrawal removes whole orders. A quick recalibration check on validation days will show how much is lost purely to calibration.
 2. **Other refinements:** a day-level intensity scale (activity varies about 8× across days), size marks for executions, and a nonlinear imbalance term for the benchmark.
-3. **More instruments:** run the analysis on NVDA (processed), then add QQQ; fit jointly by adding symbols to `HAWKES_SYMBOLS` in the notebook.
+3. **Cross-asset excitation:** run the joint Hawkes fit across SPY, NVDA and KO (`RUN_JOINT_HAWKES = True` in notebook `04`). Keep shared settings identical across the per-symbol notebooks.
 4. **Pipeline hygiene:** move the slow Hawkes fits into a cached script; validate one reconstructed day against provider best quotes.
-5. **Final test run:** freeze all choices, then score the five test days (November 20–27) once.
+5. **Final test run:** freeze all choices, then score the five test days (November 20–27) once for all three symbols.
 
 ## Schedule
 
@@ -86,11 +92,12 @@ Files are split by UTC day: files dated Saturday hold Friday's after-hours messa
 ```bash
 .venv/bin/python scripts/process_days.py --symbol SPY --all --jobs 6
 .venv/bin/python scripts/process_days.py --symbol NVDA --all --jobs 10
+.venv/bin/python scripts/process_days.py --symbol KO --all --jobs 10
 ```
 
-Each day takes 3–55 minutes and about 200 MB of memory. Output goes to `data/processed/<symbol>_30d/<SYMBOL>_<date>/` (one folder per symbol); the sessions file defaults to the symbol's manifest. A day fails unless state exposure, logged events, and pipeline counts agree.
+A day takes about 1 minute (KO) to 35 minutes (the busiest SPY and NVDA days) and about 200–500 MB of memory. Output goes to `data/processed/<symbol>_30d/<SYMBOL>_<date>/` (one folder per symbol); the sessions file defaults to the symbol's manifest. A day fails unless state exposure, logged events, and pipeline counts agree.
 
-**Analysis.** Run `notebooks/01_spy_30d_analysis.ipynb` top to bottom (about 80 minutes and 7 GB peak memory, mostly the all-level Hawkes fit). Tables, figures, fitted models, and forecasts go to `artifacts/spy_30d/`.
+**Analysis.** Run the per-symbol notebooks `01_spy_30d_analysis.ipynb`, `02_nvda_30d_analysis.ipynb` and `03_ko_30d_analysis.ipynb` top to bottom (about 20–40 minutes each when the machine stays awake, mostly the Hawkes fits; peak memory about 7 GB for SPY). Each writes tables, figures, fitted models and forecasts to `artifacts/<symbol>_30d/`. Then run `04_cross_asset_comparison.ipynb`, which reads those tables (minutes) and writes to `artifacts/cross_asset_30d/`; its joint Hawkes fit is off until `RUN_JOINT_HAWKES = True`. The per-symbol notebooks share every setting except the symbol, so a settings change must be made in all three.
 
 **Reports.** `quarto render` from the repo root renders `reports/final_paper.ipynb` and `reports/draft.ipynb` to NeurIPS-style PDFs. It uses outputs saved in the notebooks; add `--execute` to rerun them. Quarto must use the project venv: activate `.venv`, or put `QUARTO_PYTHON=/absolute/path/to/.venv/bin/python` in a git-ignored `_environment.local`.
 
@@ -105,7 +112,7 @@ safproject/
 ├── .githooks/pre-commit          # Runs scripts/check_secrets.py before each commit
 ├── configs/
 │   ├── project.yaml              # Dataset, schema, symbols, session hours, paths, seed
-│   ├── spy_30d.csv               # 30 trading dates and their train/validation/test split
+│   ├── spy_30d.csv               # 30 trading dates and the train/validation/test split (shared by all symbols)
 │   └── pilot_10d.csv             # Earlier 10-day pilot dates
 ├── data/                         # Only metadata is tracked; raw and processed data stay local
 │   ├── metadata/databento/<SYMBOL>_MBO_.../   # Delivery README, sessions.csv, checksums, dataset.json
@@ -126,12 +133,18 @@ safproject/
 │   ├── audit_placement.py        # Cross-checks placement references against an order-ID ledger
 │   └── check_secrets.py          # Pre-commit credential scan
 ├── notebooks/
-│   └── 01_spy_30d_analysis.ipynb # End-to-end analysis: data, placement, logistic, Poisson,
-│                                 # queue-reactive, Hawkes, simulated forecasts, evaluation
+│   ├── 01_spy_30d_analysis.ipynb      # End-to-end per-symbol analysis: data, placement, logistic, Poisson,
+│   │                                  # queue-reactive, Hawkes, simulated forecasts, evaluation (run)
+│   ├── 02_nvda_30d_analysis.ipynb     # Same sections for NVDA (run)
+│   ├── 03_ko_30d_analysis.ipynb       # Same sections for KO (run)
+│   └── 04_cross_asset_comparison.ipynb  # Regimes, tails, benchmark, arrival models, forecasts vs. tick size,
+│                                        # joint Hawkes across instruments (run; joint fit off)
 ├── tests/                        # 121 synthetic tests, one file per component (test_<component>.py)
-├── artifacts/spy_30d/            # Generated (not tracked): tables/, figures/, hawkes_*.json, forecasts
+├── artifacts/<symbol>_30d/       # Generated per symbol (not tracked): tables/, figures/, hawkes_*.json, forecasts
+├── artifacts/cross_asset_30d/    # Generated by the comparison notebook
 ├── docs/
 │   ├── code_examples.md          # Key classes with a runnable synthetic example
+│   ├── results_cross_asset_30d.md  # SPY, NVDA and KO compared: benchmark, arrival models, forecasts by spread
 │   ├── results_spy_30d.md        # Full 30-day results, findings, and the calibration diagnosis
 │   ├── one_day_diagnostics.md    # First one-day replay: Poisson and placement-tail diagnostics
 │   ├── implementation.md         # Per-component details, tests, data format, workflow diagram
@@ -172,6 +185,7 @@ The data flows top to bottom: raw records → books and events → per-day input
 
 ## Documentation
 
+- [Results: three-asset comparison](docs/results_cross_asset_30d.md): SPY, NVDA and KO side by side, by spread regime.
 - [Results: SPY 30 days](docs/results_spy_30d.md): full tables, findings, and the calibration diagnosis.
 - [Code guide](docs/code_examples.md): key classes with a runnable synthetic example.
 - [Implementation details](docs/implementation.md): per-component behaviour, test coverage, event-stream contract, raw data format, workflow diagram.
