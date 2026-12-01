@@ -1,3 +1,4 @@
+import heapq
 from dataclasses import dataclass
 import databento as db
 """
@@ -42,14 +43,32 @@ class OrderBook:
         self.bids:dict[int,int]={}#{price:size}
         self.asks:dict[int,int]={}
         self._book_key:tuple[int,int]|None=None
+        # Heaps of level prices (bids negated) with lazy deletion, so the best
+        # quote costs O(log levels) instead of scanning every level. Deep books
+        # (NVDA keeps ~10k levels) made max()/min() over the dicts dominate replay.
+        self._bid_heap:list[int]=[]
+        self._ask_heap:list[int]=[]
 
     def _update_level(self,side:str,price:int,change:int)->None:
         levels = self.bids if side =="B" else self.asks
-        new_size = levels.get(price,0)+change
+        old_size = levels.get(price,0)
+        new_size = old_size+change
         if new_size == 0:
             levels.pop(price, None)
         else:
             levels[price] = new_size
+            if old_size == 0:  # new level: register its price (stale entries are skipped later)
+                heapq.heappush(self._bid_heap if side == "B" else self._ask_heap, -price if side == "B" else price)
+
+    def _best(self, heap:list[int], levels:dict[int,int], sign:int) -> int:
+        """Top of a lazy-deletion heap, dropping prices whose level is gone."""
+        while sign * heap[0] not in levels:
+            heapq.heappop(heap)
+        price = sign * heap[0]
+        if len(heap) > 4 * len(levels) + 64:  # compact when stale entries pile up
+            heap[:] = [sign * p for p in levels]
+            heapq.heapify(heap)
+        return price
 
     def apply(self,record:db.MBOMsg):
         """Apply one raw record; return a quote only at a complete boundary.
@@ -74,6 +93,8 @@ class OrderBook:
             self.orders.clear()
             self.bids.clear()
             self.asks.clear()
+            self._bid_heap.clear()
+            self._ask_heap.clear()
         elif action =="A":
             self.orders[order_id] = Order(side, price, size)
             self._update_level(side, price, size)
@@ -107,8 +128,8 @@ class OrderBook:
         if not self.bids or not self.asks:
             return None
 
-        best_bid = max(self.bids)
-        best_ask = min(self.asks)
+        best_bid = self._best(self._bid_heap, self.bids, -1)
+        best_ask = self._best(self._ask_heap, self.asks, 1)
         return {
             "bid_price": best_bid,
             "bid_size": self.bids[best_bid],
