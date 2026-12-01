@@ -1,6 +1,6 @@
 # Code guide: inputs, outputs, and key classes
 
-Read this alongside the [project plan and progress](../README.md). All values below are synthetic. The final section contains one runnable example; it does not download data.
+Read this alongside the [README](../README.md) and [implementation details](implementation.md). All values below are synthetic. The final section contains one runnable example; it does not download data.
 
 ## 1. The data passed between files
 

@@ -1,0 +1,243 @@
+# One-day replay, Poisson and placement diagnostics (SPY, 2026-10-27)
+
+Same-day descriptive checks from the first real-data replay: Poisson rates, count dispersion, share flows, and placement-distance tails. These are not held-out results; see [30-day results](results_spy_30d.md) for those. Back to the [README](../README.md).
+
+## One-day replay and Poisson diagnostics
+
+```bash
+uv sync
+.venv/bin/python scripts/replay_poisson_day.py --date 2026-10-27 --symbol SPY
+```
+
+The script discovers the local DBN file, replays from its initial snapshot for book initialization, and analyzes 09:45–15:45 New York time. Session manifests under `data/metadata/databento/*/sessions.csv` supply trading dates and early-close hours. `--input`, `--sessions`, `--start`, `--end`, `--bin-minutes`, and `--output-dir` provide overrides. The analysis ends at the session close on early-close days.
+
+Rates count arrivals at **all price levels**, including both replacement legs, rather than shares or raw `T/F/C` rows. A group's arrivals require a valid pre-group quote (positive bid/ask sizes and prices, with bid below ask). Exposure is the time for which the post-group quote remains valid, including time with no arrivals. Both are clipped to the same analysis window; the input must reach its end. This is a group-level observation mask, not intermediate state conditioning within a multi-message `F_LAST` group.
+
+Share quantities are accumulated separately using the **same event selection, validity mask, and time boundaries**. Each arrival contributes its `Event.record.size` once. An execution uses the fill quantity, with no second cancellation quantity from its linked `C`; replacements keep the old cancellation quantity and new addition quantity in their respective streams. Counts still fit the Poisson event rate; share flows and mean event sizes are additional descriptive statistics.
+
+Outputs under `artifacts/poisson/SPY_2026-10-27/`:
+
+- `summary.json`: six constant session event rates, counts, cumulative shares, shares/second, mean shares/event, coverage, observation policy, and source metadata. Excluded counts and quantities are also retained.
+- `time_bins.json`: six counts, valid seconds, fitted event rates, share quantities/rates, mean event sizes, and one-second count Fano factors per time bin.
+- `one_second_counts.npz`: six one-second count series (`counts`), share-quantity series (`shares`), and exposure in nanoseconds; partial seconds remain identifiable.
+- `lambda_comparison.png`: time-bin rates against the constant session rate.
+- `count_distribution.png`: empirical one-second count distributions against a constant Poisson and a mixture fitted within time bins, using fully observed seconds.
+- `dispersion.png`: within-bin variance/mean of fully observed one-second counts, with a Poisson reference of 1.
+- `share_flow_comparison.png`: time-bin share flows against constant session share flows, measured in shares per valid second.
+
+These are **same-day descriptive fits**, not held-out forecast scores. Overdispersion alone does not establish Hawkes excitation. The pipeline fails on reconstruction/classification errors, source mixing, receive-time regression, or incremental bad-book/bad-receive-time flags. Pre-window clear-book markers with synthetic receive times are still applied. Completing a replay is not an independent comparison against provider best quotes.
+
+### SPY example: October 27, 2026
+
+This example uses **Nasdaq `XNAS.ITCH` SPY data from 09:45 to 15:45 America/New_York**, a six-hour research window, not the full trading session or consolidated activity across all venues. Replay starts at the beginning of the UTC-dated file to initialize the book and stops after reaching the analysis end. It processed **9,223,857 raw records in 7,083,550 completed groups**, including initialization and pre-window records. The research window has **21,600 valid exposure seconds (100% coverage under the stated quote mask)**. That coverage figure does not independently validate the reconstruction against provider quotes.
+
+The six streams remain the modeling objects. Within each of **24 fifteen-minute windows**, each stream gets its own Poisson rate:
+
+```text
+lambda(stream, window) = classified arrival count / valid observed seconds
+```
+
+Different streams may have very different rates; Poisson modeling does not require additions and executions to occur equally often. Fitting six marginal rates also does not establish independence between the streams. The table below pools the six-hour window to provide an additional constant-rate reference; these are not the 24 sets of fitted time-bin rates.
+
+| Stream | Arrival count | Constant reference lambda (events/second) |
+| --- | ---: | ---: |
+| `bid_add` | 1,914,995 | 88.6572 |
+| `ask_add` | 1,915,566 | 88.6836 |
+| `bid_execution` | 23,210 | 1.0745 |
+| `ask_execution` | 22,384 | 1.0363 |
+| `bid_cancel` | 1,898,371 | 87.8875 |
+| `ask_cancel` | 1,898,737 | 87.9045 |
+
+Counts represent **operations, not shares, distinct orders, or an order's waiting time**. Execution sides refer to the resting order: `bid_execution` means a displayed buy order was filled. A partial fill is one execution event, and one order can have several fills. Standalone trade prints without a displayed resting-order attribution do not enter these six streams. Consequently, 23,210 is not SPY's total daily trade count. See the [Nasdaq normalization rules](https://databento.com/docs/datasets/xnas-itch).
+
+The underlying raw `A` and `F` counts match the reported addition and execution counts. A further [event-origin audit](figures/poisson/SPY_2026-10-27/event_origin_audit.json) splits bid additions into **1,373,030 ordinary (non-replacement) additions** and **541,965 replacement additions**; replacement legs account for about **28.3%** of bid additions. Bid cancellations similarly include **1,356,406 ordinary cancellations** and **541,965 replacement cancellations**. Thus, the large addition/execution ratio is present in the source messages and is not solely explained by replacement handling. These message ratios are not an order execution probability: partial operations, replacements, existing orders at the window boundary, and all-price-level coverage matter. The SEC discusses this distinction in its [market activity methodology](https://www.sec.gov/featured-topics/market-structure-analytics/market-activity-report-methodology).
+
+### Figure 1: intraday rates versus a constant reference
+
+![Six SPY event rates by 15-minute window, compared with constant rates over the six-hour research window](figures/poisson/SPY_2026-10-27/lambda_comparison.png)
+
+Each panel is one event stream. The horizontal axis is **New York clock time**, and the vertical axis is **arrivals per valid second**. Colored points show the fitted rate in each 15-minute window; the dashed line shows the constant six-hour reference rate.
+
+Activity varies considerably within this day. For example, `bid_add` is **232.01 events/second at 09:45–10:00** and **36.40 at 14:45–15:00**, compared with its six-hour average of 88.66. Bid/ask addition and cancellation rates are close in aggregate, but this does not establish an absence of short-lived directional imbalance or price trends. One day shows time variation; multiple days are needed to establish recurring intraday seasonality.
+
+### Figure 2: distribution of counts in one-second intervals
+
+![Observed one-second event-count distributions compared with constant Poisson distributions and mixtures of the 24 time-bin Poisson distributions](figures/poisson/SPY_2026-10-27/count_distribution.png)
+
+This figure **pools the fully observed one-second intervals across all 24 windows**. It is not a separate goodness-of-fit plot for each window. All six panels use the same count-based statistic:
+
+- **Horizontal axis:** the integer number of events in one second, such as 0, 1, or 2. It is not elapsed time or an order's time to fill.
+- **Vertical axis:** the probability/fraction of one-second intervals with that event count, not a continuous probability density.
+- **Observed line:** the empirical count frequencies from the 21,600 fully observed seconds.
+- **Gray dashed line:** a Poisson probability mass function using the constant six-hour rate.
+- **Purple line:** a time-weighted mixture of the Poisson distributions fitted within the individual windows. At each integer count `k`, it averages the windows' probabilities for that same `k`:
+
+```text
+P_mixture(k) = sum over windows b of [weight_b * PoissonPMF(k; lambda_b * 1 second)]
+weight_b = fully observed seconds in window b / all fully observed seconds
+```
+
+Here every window has 900 fully observed seconds, so each weight is **1/24**. Averaging the probability mass functions is different from averaging the lambdas first; the latter produces the gray constant-rate reference in this fully covered example. These comparisons use the fitting day's data, not held-out observations.
+
+Each panel has its own horizontal range, ending near the empirical 99.5th percentile; the omitted observed tail fraction is annotated. Addition/cancellation counts span hundreds of integers, so their steps look closely packed. Execution counts occupy far fewer integers, making their steps conspicuous. **Every panel is discrete**, including the model curves whose integer probability values are joined by lines.
+
+For `bid_execution`, **66.53% of seconds contain zero events**, compared with **34.15%** under the constant-rate Poisson and **36.99%** under the time-bin mixture. This is evidence that the observed counts are more uneven than these fitted references. It does not mean most orders fill within one second; order waiting times would require linking each order's addition and subsequent fills.
+
+### Figure 3: dispersion within each time bin
+
+![Variance-to-mean ratios of one-second event counts within each 15-minute window, with a Poisson reference of one](figures/poisson/SPY_2026-10-27/dispersion.png)
+
+For each event stream and 15-minute window, this figure computes **sample variance / sample mean** of the fully observed one-second counts (including zero-count seconds). Under a constant-rate Poisson count model, the population variance equals its mean, so **1** is the reference. The median observed ratios across this day's windows are:
+
+| Operation | Bid median variance/mean | Ask median variance/mean |
+| --- | ---: | ---: |
+| Addition | 52.5 | 53.0 |
+| Execution | 6.0 | 5.5 |
+| Cancellation | 51.1 | 51.6 |
+
+The observed overdispersion remains after dividing the day into 15-minute windows. This identifies a limitation of the simple within-window Poisson baseline, not a reason to abandon any of the six event types. Finer time variation, batched activity, state dependence, and event dependence are possible contributors; these plots alone do not identify their causes or prove Hawkes self-excitation. Marginal count distributions also do not test independent increments or cross-stream dependence. No out-of-sample predictive improvement is established here.
+
+### Figure 4: share quantities alongside event counts
+
+![Six SPY share-flow rates by 15-minute window, compared with constant share flows over the six-hour research window](figures/poisson/SPY_2026-10-27/share_flow_comparison.png)
+
+Each panel now measures **shares per valid second**, rather than events per second. For each stream and window, the additional fields are:
+
+```text
+shares = sum of the sizes of eligible classified events
+shares_per_second = shares / valid exposure seconds
+mean_event_size_shares = shares / arrival count
+```
+
+For the same sample, `shares_per_second = lambda * mean_event_size_shares` when the arrival count is positive. An observed stream with no arrivals has zero share flow and an undefined mean event size (`null`). Zero exposure produces an undefined share rate (`null`).
+
+The six-hour SPY example gives:
+
+| Stream | Cumulative shares | Shares/second | Mean shares/event |
+| --- | ---: | ---: | ---: |
+| `bid_add` | 161,251,705 | 7,465.36 | 84.20 |
+| `ask_add` | 165,159,157 | 7,646.26 | 86.22 |
+| `bid_execution` | 1,089,529 | 50.44 | 46.94 |
+| `ask_execution` | 1,253,730 | 58.04 | 56.01 |
+| `bid_cancel` | 160,159,315 | 7,414.78 | 84.37 |
+| `ask_cancel` | 163,898,082 | 7,587.87 | 86.32 |
+
+These are **cumulative share quantities attached to operations**, not current queue depth or unique shares. Repeated posting, cancellation, and replacement can repeatedly count the same economic quantity; addition shares are not traded volume. Execution quantities refer only to the displayed resting-order fills in the six streams. Quantity totals also match the separate event-origin audit for this fully covered window.
+
+Poisson lambda remains an **event arrival rate**. We do not fit a Poisson distribution to individual shares or assume that shares arrive independently. A model of cumulative share volume would additionally need a model for event sizes (the marks attached to arrivals). Figures 2 and 3 continue to use event counts, and this quantity extension does not change their meaning.
+
+The [aggregate summary](figures/poisson/SPY_2026-10-27/summary.json) and [time-bin results](figures/poisson/SPY_2026-10-27/time_bins.json) accompany this figure snapshot. Raw DBN files and the full generated artifact directory remain local. Before using these fitted rates in a best-queue price simulator, agree on the eligible price levels, price-improving additions, replacement policy, and event-size treatment; the current all-level counts are a descriptive baseline.
+
+## Placement-distance preview
+
+```bash
+.venv/bin/python scripts/placement_distance.py --date 2026-10-27 --symbol SPY
+```
+
+This compact script reuses ingestion, classification, and replay. For each eligible addition it computes `best_bid_before - price` on the bid side and `price - best_ask_before` on the ask side. The default unit is **USD**, not seconds. Optional `--tick-size 0.01` converts to ticks only when all observed distances align with that caller-supplied price grid; the script does not infer or verify the venue's regulatory tick size. Session/input/output overrides match the Poisson script.
+
+Replay's opt-in `capture_event_quotes=True` derives a reference before each complete native Nasdaq source message in original record order, including earlier source-message updates inside the same `F_LAST` group. A replacement addition uses the quote before its entire `C/A` message. Public `ReplayStep.quote_before` and `quote_after` retain their group-level meanings. These intermediate references are reconstructed source-message states, not additional provider-confirmed `F_LAST` quotes. Invalid references are excluded and counted; snapshots are not placement samples.
+
+Outputs under `artifacts/placement/SPY_2026-10-27/`:
+
+- `placement_distance.png`: ordinary/replacement rows, with signed placement frequencies on the left and positive-distance conditional CCDFs on the right. Bid/ask are overlaid. Left panels show central observations with displayed mass annotated; right panels retain the full positive tail.
+- `summary.json`: counts of improving (`distance < 0`), at-best (`distance = 0`), and deeper (`distance > 0`) additions, plus exclusions and the reference policy.
+- `distance_histogram.json`: exact distance frequencies in integer `1e-9 USD` units for subsequent fitting. Each addition contributes one observation, regardless of its share size or order lifetime.
+
+For added share quantities, run:
+
+```bash
+.venv/bin/python scripts/placement_distance.py --date 2026-10-27 --symbol SPY --weighting shares
+```
+
+This writes a separate preview under `artifacts/placement/SPY_2026-10-27/shares/`. Each eligible addition contributes its full `size`, so the left panels show added shares at each distance and the right panels show the fraction of positive-distance added shares at or beyond each distance. The central plotted range is selected by share mass. Summaries, exclusions, and histogram weights are in shares. Ordinary and replacement additions remain separate; replacement weights use the full new size, including re-posted shares. These are cumulative added quantities, not resting depth or unique shares. Existing event-weighted outputs and tail fits are preserved; this command performs no fitting.
+
+This script is a distribution preview; tail fitting is a separate step below. Cross-instrument analysis and formal goodness-of-fit testing remain pending.
+
+To audit ordinary-add placements, run `.venv/bin/python scripts/audit_placement.py --date 2026-10-27`. A separate order-ID ledger maintains live-order counts by price and uses heaps to obtain pre-message best prices. It checks all eligible ordinary additions against replay references and compares the recomputed event/share histograms with the saved results. `ordinary_add_audit.json` also summarizes the $0.35–$0.45 and $1.90–$2.10 bands, with raw-message examples and supporting resting orders. This checks implementation consistency on the same feed; it does not replace validation against independent vendor quotes or identify traders behind different order IDs.
+
+## Event-weighted placement-tail MLE
+
+```bash
+.venv/bin/python scripts/fit_placement_tails.py --date 2026-10-27
+```
+
+This script reads `distance_histogram.json` without replaying the book. It fits ordinary `bid_add` and `ask_add` separately, with **one observation per addition**, not share weights. The default `--price-step 0.01` is an explicitly checked USD measurement grid, not an inferred regulatory tick. Positive distances must align exactly; no rounding is applied.
+
+To fit the added-share histogram instead, run `.venv/bin/python scripts/fit_placement_tails.py --date 2026-10-27 --weighting shares --power-law-only`. This maximizes `sum(added_shares_at_distance * log(model_probability))`, reads and writes under `shares/`, and labels plots and totals in shares. Share plots show the full observed positive-distance CCDF, with the fitted curve beginning at its selected cutoff. Histogram metadata must match `--weighting`. `--min-tail` is a threshold on total histogram weight: events in the default mode, added shares in share mode. Shares from one addition are not independent observations; the fit is a descriptive share-weighted likelihood, with no independence-based uncertainty estimates. Omit `--power-law-only` to retain the alternative models. To compare both sides over all positive distances, add `--xmin 0.01 --output-dir artifacts/placement/SPY_2026-10-27/shares/xmin_001`.
+
+For each observed candidate cutoff with at least `--min-tail 1000` total histogram weight and two distinct distances, it computes the discrete power-law MLE and KS discrepancy. It selects the cutoff with minimum KS, excluding numerical-boundary fits. Unless `--power-law-only` is supplied, at that same cutoff and on exactly the same observations it fits a discrete exponential (shifted geometric) and a rounded lognormal conditional on the cutoff. The likelihood sums each distance's log probability times its histogram weight, without expanding millions of rows. Optional `--xmin 0.50` fixes the cutoff for a sensitivity check; `--groups` can select other stored groups, including replacements.
+
+Outputs alongside the histogram:
+
+- `tail_fit.png`: Bid/Ask CCDFs with fitted models. The curves retain the preview's `P(D >= d | D > 0)` normalization: conditional model tails are multiplied by the observed weighted fraction above the cutoff. Event plots zoom to the fitted tail; share plots retain the full observed positive-distance range. Predictions below the empirical plotting floor are clipped.
+- `tail_fit.json`: cutoff scan, tail count/fraction, parameters, log likelihood, KS, AIC/delta-AIC, and raw log-likelihood differences relative to the power law (positive means the alternative scores higher). Numerical parameter limits and boundary flags are recorded. Large-sigma lognormal fits can be nearly power-law shaped; the corresponding flag diagnoses weak shape identification, not significance.
+
+The SPY pilot selects a cutoff of **$0.38** on each side, retaining **495,635 Bid** and **495,057 Ask** ordinary additions. Estimated discrete power-law exponents are about **11.97** and **12.08**, with KS discrepancies around **0.16**. This cutoff lies near a dense placement cluster. These estimates are a likelihood compromise over that selected sample, not evidence of a well-fitting power-law tail. The lognormal is flagged as near its power-law-shaped limit. AIC is a same-sample, cutoff-conditional comparison; it does not account for cutoff-search uncertainty or order-flow dependence. Bootstrap goodness-of-fit p-values, confidence intervals, dependence-aware uncertainty, held-out confirmation, and cross-instrument stability have not been implemented.
+
+## SPY placement findings: October 27, 2026
+
+The following snapshots use the same **09:45–15:45 New York window, XNAS.ITCH venue, `ts_recv` clock, and pre-source-message references** described above. Distance is measured in USD from the same-side best quote before the arriving message. Negative distances improve the best price, zero joins it, and positive distances enter deeper in the book. Ordinary additions exclude recognized same-message `C/A` replacements; replacement additions are shown separately.
+
+| Addition group | Events | Cumulative added shares |
+| --- | ---: | ---: |
+| Ordinary bid | 1,373,030 | 126,883,161 |
+| Ordinary ask | 1,390,101 | 131,478,442 |
+| Replacement bid | 541,965 | 34,368,544 |
+| Replacement ask | 525,465 | 33,680,715 |
+
+These are arrival operations and their sizes. Replacements contribute their full new size, including re-posted shares. Neither column measures unique economic orders or time-averaged resting depth. See the [event summary](figures/placement/SPY_2026-10-27/event_summary.json) and [share summary](figures/placement/SPY_2026-10-27/share_summary.json).
+
+### Placement figure 1: where additions arrive, weighted by events
+
+![Event-weighted SPY placement distances: ordinary additions above, replacement additions below; signed frequencies on the left and positive-distance cumulative tails on the right](figures/placement/SPY_2026-10-27/placement_event_weighted.png)
+
+Each addition contributes one observation. The left panels show fractions of additions at each signed distance; the right panels show `P(D >= d | D > 0)`. Ordinary additions concentrate at the best quote and around **$0.38–$0.43** behind it. Replacement additions have pronounced concentrations near **$7, $19, $23, and $30–$31**. Replacement distance is the new price's distance from the best quote, not the size of the price change from the old order.
+
+### Placement figure 2: where added shares arrive
+
+![Share-weighted SPY placement distances: added shares at each distance on the left, and the fraction of positive-distance added shares at or beyond each distance on the right](figures/placement/SPY_2026-10-27/placement_share_weighted.png)
+
+Each addition now contributes its share size. The left panels display **actual cumulative added shares per distance**; the right panels normalize by all added shares at positive distances. The left-panel ranges in both figures are chosen to show approximately the central 99% of the respective weight, so they can differ between events and shares. Displayed mass is annotated; the right panels retain the complete positive tail.
+
+The raw-message audit explains two interesting features:
+
+- **A persistent 40-share concentration:** the inclusive **$0.35–$0.45** band contains **501,154 ordinary bid additions** and **505,316 ordinary ask additions**. Exactly 40 shares account for **99.25%** of those bid events and **97.23%** of those ask events. Both sides have arrivals in this band in every one of the window's **360 one-minute intervals**. The pattern has regular order sizes and persists through the window; the data does not identify its trader or strategy.
+- **A much larger size around $2:** the inclusive **$1.90–$2.10** band contains only **2,794 bid events** and **3,006 ask events**, but contributes **5,903,454 bid shares** and **6,391,883 ask shares**. Mean sizes are **2,112.90** and **2,126.37 shares**, with 2,000- and 4,000-share orders accounting for most events. This band becomes more prominent under share weighting.
+
+For example, a 40-share bid arrived at **$767.37** when the pre-message best bid was **$767.77**, giving distance **$0.40**. A separate 2,000-share bid at **$765.60**, against a best bid of **$767.67**, gives **$2.07**. These examples and the resting orders supporting their reference quotes are retained in the [ordinary-add audit](figures/placement/SPY_2026-10-27/ordinary_add_audit.json).
+
+The audit checked **all 2,763,131 ordinary additions** using a separate live-order ledger with a different method for obtaining best prices. It found **zero reference/classification discrepancies**, and its recomputed event and share histograms exactly matched the saved results. This supports implementation consistency on the raw feed. It does not independently validate that feed's quotes or establish why the concentrations arise. All order IDs within each inspected band were distinct; distinct IDs do not identify distinct traders or independent decisions.
+
+### Placement figure 3: event-weighted tail fits
+
+![Event-weighted ordinary SPY addition tails compared with discrete power-law, exponential, and rounded-lognormal maximum-likelihood fits](figures/placement/SPY_2026-10-27/tail_event_weighted.png)
+
+Each side's three models use the same tail selected by minimum power-law KS, starting at **$0.38**. The power-law and lognormal curves nearly overlap, while neither reproduces the observed distant-tail structure. The dense near-cutoff cluster dominates this fit. A minimum KS or the lowest AIC among alternatives does not establish an adequate power-law description. [Fit results](figures/placement/SPY_2026-10-27/event_tail_fit.json) and [left-cutoff sensitivity plot](figures/placement/SPY_2026-10-27/tail_event_cutoff_sensitivity.png) accompany the snapshot; moving the tested event-weighted cutoffs left did not reduce KS.
+
+### Placement figure 4: share-weighted power law from one cent
+
+![Share-weighted SPY ordinary-addition distributions and power-law MLE fits, both starting at a fixed distance of one cent](figures/placement/SPY_2026-10-27/tail_share_weighted_xmin_001.png)
+
+The weighted objective is `sum(added_shares_at_distance * log(model_probability))`, with **$0.01 fixed as the cutoff on both sides**. Black is the observed share-weighted CCDF; blue is the fitted power law.
+
+| Ordinary side | Probability-mass exponent alpha | Share-weighted KS |
+| --- | ---: | ---: |
+| Bid | 1.424 | 0.121 |
+| Ask | 1.418 | 0.143 |
+
+The fitted curves substantially overestimate added-share mass at distant prices and do not reproduce the steps. Here `alpha` describes `p(d) proportional to d^(-alpha)` on the discrete price grid; its asymptotic CCDF exponent is `alpha - 1`. It should not be compared directly with a paper's CCDF exponent. Shares within an order are not independent observations, and this fit has no independence-based uncertainty estimates. [Fixed-cutoff results](figures/placement/SPY_2026-10-27/share_tail_fit_xmin_001.json).
+
+### Placement figure 5: automatic share-weighted cutoff selection
+
+![Full observed share-weighted SPY ordinary-addition distributions, with power-law fits beginning at their automatically selected cutoffs](figures/placement/SPY_2026-10-27/tail_share_weighted_auto.png)
+
+Minimum weighted KS selects **$0.01 for bid** and **$2.05 for ask**. The ask fit has `alpha = 1.894` and `KS = 0.134`, but uses only **224,280 shares, or 0.26% of positive-distance ask share flow**, from **1,241 additions**. Its score describes this selected tail, not the whole ask distribution. KS values under different weights or cutoffs refer to different target distributions and are not directly a measure of improvement over the event-weighted fit. [Automatic-cutoff results](figures/placement/SPY_2026-10-27/share_tail_fit_auto.json).
+
+### Placement figure 6: replacement share-weighted tails
+
+![Share-weighted SPY replacement-addition distributions and their automatically selected power-law tail fits](figures/placement/SPY_2026-10-27/tail_replacement_share_weighted.png)
+
+Selected cutoffs are **$19.06 bid** and **$19.10 ask**, with exponents **3.814** and **3.795** and KS discrepancies **0.401** and **0.398**. A single power law also leaves large discrepancies for these concentrated replacement distributions. Their fitted ranges and quantities are recorded in the [replacement fit results](figures/placement/SPY_2026-10-27/replacement_share_tail_fit.json).
+
+These one-day results distinguish **order placement**, **added share flow**, and **resting book shape**. CFM's [Potters–Bouchaud study](https://www.cfm.com/wp-content/uploads/2022/12/199-2002-more-statistical-properties-of-order-books-and-price-impact.pdf) studies SPY/QQQ/MSFT incoming-order distances in Figure 1 and average resting depth in Figure 2; the latter is not our cumulative added-share histogram. The [Bouchaud–Mezard–Potters study](https://www.cfm.com/wp-content/uploads/2022/12/255-2002-statistical-propertes-of-stock-order-books-empiricals-results-and-model.pdf) separately analyzes order frequencies and size conditional on distance, and uses a shifted power-law form for placement. Our current pure-power-law fits do not reproduce all those definitions or establish or rule out power-law behavior across days. Independent quote checks, multi-day stability, and shifted/truncated alternatives remain follow-up work.
