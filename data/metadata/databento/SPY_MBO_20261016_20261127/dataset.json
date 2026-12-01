@@ -1,0 +1,16 @@
+{
+  "dataset": "XNAS.ITCH",
+  "schema": "mbo",
+  "symbols": [
+    "SPY"
+  ],
+  "trading_days": 30,
+  "first_trading_date": "2026-10-16",
+  "last_trading_date": "2026-11-27",
+  "request_start_utc": "2026-10-16T00:00:00Z",
+  "request_end_utc": "2026-11-28T05:00:00Z",
+  "timezone": "America/New_York",
+  "dbn_files": 34,
+  "raw_compressed_bytes": 13870587020,
+  "validation_scope": "Download integrity and limited read validation; full order-book replay not performed"
+}
