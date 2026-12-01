@@ -14,7 +14,7 @@ Further documentation lives in [`docs/`](#documentation).
 - 121 passing synthetic tests.
 - Report scaffolding: a 3-page progress draft and the full paper in NeurIPS format (`reports/`).
 
-**In progress.** NVDA raw data (same 30 sessions) arrived on 2026-12-01 and is being processed into `data/processed/spy_30d/NVDA_<date>/`.
+**NVDA processed.** NVDA raw data for the same 30 sessions arrived on 2026-12-01; all 30 days are processed into `data/processed/nvda_30d/` with every cross-check passing (100% valid-quote coverage). The analysis has not been run on NVDA yet.
 
 **Headline results (SPY validation days).** Arrival models, log-likelihood gain per second over a constant rate:
 
@@ -43,7 +43,7 @@ Hawkes fits order arrivals far better than the other models, but no simulated fo
 
 1. **Model the clustering that the simulators miss:** a Hawkes model whose baseline depends on queue state, or order-level queues where a withdrawal removes whole orders. A quick recalibration check on validation days will show how much is lost purely to calibration.
 2. **Other refinements:** a day-level intensity scale (activity varies about 8× across days), size marks for executions, and a nonlinear imbalance term for the benchmark.
-3. **More instruments:** finish NVDA, then QQQ; fit jointly by adding symbols to `HAWKES_SYMBOLS` in the notebook.
+3. **More instruments:** run the analysis on NVDA (processed), then add QQQ; fit jointly by adding symbols to `HAWKES_SYMBOLS` in the notebook.
 4. **Pipeline hygiene:** move the slow Hawkes fits into a cached script; validate one reconstructed day against provider best quotes.
 5. **Final test run:** freeze all choices, then score the five test days (November 20–27) once.
 
@@ -85,11 +85,10 @@ Files are split by UTC day: files dated Saturday hold Friday's after-hours messa
 
 ```bash
 .venv/bin/python scripts/process_days.py --symbol SPY --all --jobs 6
-.venv/bin/python scripts/process_days.py --symbol NVDA --all --jobs 10 \
-    --sessions data/metadata/databento/NVDA_MBO_20261016_20261127/sessions.csv
+.venv/bin/python scripts/process_days.py --symbol NVDA --all --jobs 10
 ```
 
-Each day takes 3–55 minutes and about 200 MB of memory. Output goes to `data/processed/spy_30d/<SYMBOL>_<date>/`. A day fails unless state exposure, logged events, and pipeline counts agree.
+Each day takes 3–55 minutes and about 200 MB of memory. Output goes to `data/processed/<symbol>_30d/<SYMBOL>_<date>/` (one folder per symbol); the sessions file defaults to the symbol's manifest. A day fails unless state exposure, logged events, and pipeline counts agree.
 
 **Analysis.** Run `notebooks/01_spy_30d_analysis.ipynb` top to bottom (about 80 minutes and 7 GB peak memory, mostly the all-level Hawkes fit). Tables, figures, fitted models, and forecasts go to `artifacts/spy_30d/`.
 
@@ -111,7 +110,7 @@ safproject/
 ├── data/                         # Only metadata is tracked; raw and processed data stay local
 │   ├── metadata/databento/<SYMBOL>_MBO_.../   # Delivery README, sessions.csv, checksums, dataset.json
 │   ├── raw/XNAS.ITCH/<SYMBOL>/                # Original .dbn.zst files, unchanged
-│   └── processed/spy_30d/<SYMBOL>_<date>/     # process_days.py outputs (all symbols)
+│   └── processed/<symbol>_30d/<SYMBOL>_<date>/  # process_days.py outputs, one folder per symbol
 ├── src/saf/                      # Reusable library code (see below)
 │   ├── config.py
 │   ├── features.py, labels.py

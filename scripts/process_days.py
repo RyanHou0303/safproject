@@ -13,7 +13,9 @@ A day fails unless the three agree: state exposure and logged valid intervals
 equal the pipeline's valid exposure, logged six-stream counts equal the
 pipeline's counts, and logged best-quote counts equal the queue-reactive counts.
 
-Outputs, per day, under <out-root>/<SYMBOL>_<date>/ (everything the analysis notebook reads):
+Outputs, per day, under <out-root>/<SYMBOL>_<date>/ (everything the analysis notebook reads);
+<out-root> defaults to data/processed/<symbol>_30d and the session manifest to the symbol's
+data/metadata/databento/<SYMBOL>_MBO_*/sessions.csv:
   summary.json         pipeline summary (coverage, counts, quote statistics) plus grid
                        and placement totals
   time_bins.json       per-bin counts, valid seconds, rates and Fano factors
@@ -30,6 +32,7 @@ Outputs, per day, under <out-root>/<SYMBOL>_<date>/ (everything the analysis not
 Run from the repository root:
     .venv/bin/python scripts/process_days.py --symbol SPY --all --jobs 6
     .venv/bin/python scripts/process_days.py --symbol SPY 2026-10-27 2026-10-28
+    .venv/bin/python scripts/process_days.py --symbol NVDA --all --jobs 10 --skip-existing
 """
 
 from __future__ import annotations
@@ -60,7 +63,17 @@ from saf.data.ingest import iter_mbo  # noqa: E402
 from saf.data.queue_state import QR_STREAMS, QueueStateAccumulator  # noqa: E402
 from saf.data.replay import replay_records  # noqa: E402
 
-DEFAULT_SESSIONS = ROOT / "data/metadata/databento/SPY_MBO_20261016_20261127/sessions.csv"
+def default_out_root(symbol: str) -> Path:
+    """Per-symbol processed-data folder, e.g. data/processed/nvda_30d/NVDA_<date>/."""
+    return ROOT / "data/processed" / f"{symbol.lower()}_30d"
+
+
+def default_sessions(symbol: str) -> Path:
+    """The symbol's delivery manifest: data/metadata/databento/<SYMBOL>_MBO_*/sessions.csv."""
+    found = sorted((ROOT / "data/metadata/databento").glob(f"{symbol}_MBO_*/sessions.csv"))
+    if len(found) != 1:
+        raise SystemExit(f"Expected one sessions.csv for {symbol}, found {len(found)}; pass --sessions.")
+    return found[0]
 
 
 def run_day(symbol: str, date: str, sessions: Path, out_root: Path, bin_minutes: int) -> str:
@@ -135,12 +148,14 @@ def main() -> None:
     p.add_argument("dates", nargs="*", help="Trading dates, YYYY-MM-DD")
     p.add_argument("--all", action="store_true", help="Every date for the symbol in the sessions file")
     p.add_argument("--symbol", default="SPY")
-    p.add_argument("--sessions", type=Path, default=DEFAULT_SESSIONS)
-    p.add_argument("--out-root", type=Path, default=ROOT / "data/processed/spy_30d")
+    p.add_argument("--sessions", type=Path, help="Default: the symbol's data/metadata/databento/<SYMBOL>_MBO_*/sessions.csv")
+    p.add_argument("--out-root", type=Path, help="Default: data/processed/<symbol>_30d")
     p.add_argument("--bin-minutes", type=int, default=15)
     p.add_argument("--jobs", type=int, default=1)
     p.add_argument("--skip-existing", action="store_true")
     args = p.parse_args()
+    args.sessions = args.sessions or default_sessions(args.symbol)
+    args.out_root = args.out_root or default_out_root(args.symbol)
 
     dates = list(args.dates)
     if args.all:
