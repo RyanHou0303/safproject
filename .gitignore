@@ -7,7 +7,6 @@ __pycache__/
 .DS_Store
 /data/raw/
 /data/processed/
-/data/metadata/databento/
 /artifacts/
 *.dbn
 *.dbn.zst
