@@ -2454,29 +2454,86 @@ window.Quarto = {
 </section>
 <section id="sec-data" class="level1" data-number="2">
 <h1 data-number="2"><span class="header-section-number">2</span> Data</h1>
-<p>We use Databento Nasdaq <code>XNAS.ITCH</code> market-by-order data for SPY: 30 sessions (2026-10-16 to 11-27; 11-27 is a half day), 09:45–15:45 New York time. Replaying every message rebuilds the full order book, from which we derive six all-level event streams (add, execute and cancel per side) and eight best-quote streams (join, improve, execute and cancel per side). The split is chronological: 20 training days, 5 validation days (11/13–11/19) and 5 test days (11/20–11/27), which stay unused until models are frozen. Valid-quote coverage is 100% on all 30 days, and an independent order-ID ledger re-derived all 2.76M ordinary additions on 10-27 with no mismatches.</p>
+<p>We use Databento Nasdaq <code>XNAS.ITCH</code> market-by-order data for three instruments chosen to span the range of relative tick sizes: SPY (small), NVDA (middle) and KO (large). Each has the same 30 sessions (2026-10-16 to 11-27; 11-27 is a half day), 09:45–15:45 New York time. Replaying every message rebuilds the full order book, from which we derive six all-level event streams (add, execute and cancel per side) and eight best-quote streams (join, improve, execute and cancel per side). The split is chronological and shared across instruments: 20 training days, 5 validation days (11/13–11/19) and 5 test days (11/20–11/27), which stay unused until models are frozen. Valid-quote coverage is 100% on all 90 instrument-days, and every day passes cross-checks between exposure, event-log and queue-state counts.</p>
+<div id="tbl-sample" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-sample-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table 1: Sample by instrument on the Nasdaq-only book (training and validation days).
+</figcaption>
+<div aria-describedby="tbl-sample-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">SPY</th>
+<th style="text-align: right;">NVDA</th>
+<th style="text-align: right;">KO</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Mean price (USD)</td>
+<td style="text-align: right;">756</td>
+<td style="text-align: right;">193</td>
+<td style="text-align: right;">95</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Relative tick (bp)</td>
+<td style="text-align: right;">0.13</td>
+<td style="text-align: right;">0.52</td>
+<td style="text-align: right;">1.05</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Time at a 1-tick spread</td>
+<td style="text-align: right;">17%</td>
+<td style="text-align: right;">30%</td>
+<td style="text-align: right;">71%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Events per day (median)</td>
+<td style="text-align: right;">18.2M</td>
+<td style="text-align: right;">10.9M</td>
+<td style="text-align: right;">0.63M</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Mid-price changes per day (median)</td>
+<td style="text-align: right;">736k</td>
+<td style="text-align: right;">367k</td>
+<td style="text-align: right;">30k</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
 </section>
 <section id="sec-models" class="level1" data-number="3">
 <h1 data-number="3"><span class="header-section-number">3</span> Models</h1>
 <p>All models are fitted on training days and compared on validation days.</p>
 <ul>
-<li><strong>Poisson baseline:</strong> one rate per stream and 15-minute time-of-day bin.</li>
-<li><strong>Queue-reactive</strong> <span class="citation" data-cites="huang2015simulating">(<a href="#ref-huang2015simulating" role="doc-biblioref">Huang, Lehalle, and Rosenbaum 2015</a>)</span>: rates depend on the spread (1, 2, 3+ ticks) and bucketed best-bid and best-ask sizes (147 states), optionally scaled by time of day.</li>
-<li><strong>Hawkes process:</strong> multivariate, with a time-of-day baseline and sum-of-exponentials kernels at fixed timescales chosen on validation data (<a href="#eq-hawkes-intensity" class="quarto-xref">Equation 1</a>). Same-stream events within one exchange message are merged.</li>
-<li><strong>Next-move benchmark:</strong> logistic regression of the direction of the next mid-price change on queue imbalance, optionally with spread, depth, time of day and recent order flow.</li>
-<li><strong>Simulated forecasts:</strong> each arrival model drives a shared simulator of the best queues from the observed book until the first mid-price change, giving a probability of an up move.</li>
-</ul>
+<li><p><strong>Poisson baseline:</strong> one rate per stream and 15-minute time-of-day bin.</p></li>
+<li><p><strong>Queue-reactive</strong> <span class="citation" data-cites="huang2015simulating">(<a href="#ref-huang2015simulating" role="doc-biblioref">Huang, Lehalle, and Rosenbaum 2015</a>)</span>: rates depend on the spread (1, 2, 3+ ticks) and bucketed best-bid and best-ask sizes (147 states), optionally scaled by time of day.</p></li>
+<li><p><strong>Hawkes process:</strong> multivariate, with a time-of-day baseline and sum-of-exponentials kernels at fixed timescales chosen on validation data (<a href="#eq-hawkes-intensity" class="quarto-xref">Equation 1</a>). Same-stream events within one exchange message are merged. The intensity of stream <span class="math inline">\(i\)</span> is</p>
 <p><span id="eq-hawkes-intensity"><span class="math display">\[
 \lambda_i(t) = \mu_{i,b(t)} + \sum_{j} \sum_{k} \alpha_{ijk}\, \beta_k \sum_{t^j_n &lt; t} e^{-\beta_k (t - t^j_n)}
 \tag{1}\]</span></span></p>
-<p>Arrival models are scored by held-out log-likelihood per second, as a gain over a constant rate (nats/s). Forecasts are scored by log loss, Brier score, AUC and calibration.</p>
+<p>where <span class="math inline">\(\mu_{i,b(t)}\)</span> is the baseline in the time-of-day bin of <span class="math inline">\(t\)</span>, <span class="math inline">\(t^j_n\)</span> are past events of stream <span class="math inline">\(j\)</span>, <span class="math inline">\(\beta_k\)</span> are the fixed decay rates, and <span class="math inline">\(\alpha_{ijk}\)</span> is the expected number of <span class="math inline">\(i\)</span>-events triggered by one <span class="math inline">\(j\)</span>-event through decay <span class="math inline">\(k\)</span>.</p></li>
+<li><p><strong>Next-move benchmark:</strong> logistic regression of the direction of the next mid-price change on queue imbalance, optionally with spread, depth, time of day and recent order flow:</p>
+<p><span id="eq-logistic"><span class="math display">\[
+\Prob(y_t = 1 \mid x_t) = \frac{1}{1 + e^{-(\theta_0 + \theta_1 I_t + \gamma^\top z_t)}}, \qquad
+I_t = \frac{q^b_t - q^a_t}{q^b_t + q^a_t}
+\tag{2}\]</span></span></p>
+<p>where <span class="math inline">\(y_t = 1\)</span> if the next mid-price change after <span class="math inline">\(t\)</span> is up, <span class="math inline">\(q^b_t\)</span> and <span class="math inline">\(q^a_t\)</span> are the best-bid and best-ask sizes, <span class="math inline">\(x_t = (I_t, z_t)\)</span>, and <span class="math inline">\(z_t\)</span> holds the optional controls (<span class="math inline">\(\gamma = 0\)</span> for the imbalance-only benchmark).</p></li>
+<li><p><strong>Simulated forecasts:</strong> each arrival model drives a shared simulator of the best queues from the observed book until the first mid-price change, giving a probability of an up move.</p></li>
+</ul>
+<p>All three models describe the timing of the eight best-quote streams, and are fitted on the 20 training days. In the results section we provide forecast scores using log loss, Brier score, AUC and calibration. Validation occurs on the 5 days set aside and is score only by exact held-out log-likelihood.</p>
 </section>
 <section id="sec-results" class="level1" data-number="4">
 <h1 data-number="4"><span class="header-section-number">4</span> Results</h1>
 <div id="tbl-arrival" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-arrival-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 1: Held-out log-likelihood gain of each arrival model over a constant rate per stream (validation days).
+Table 2: Held-out log-likelihood gain of each arrival model over a constant rate per stream (validation days).
 </figcaption>
 <div aria-describedby="tbl-arrival-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -2514,11 +2571,11 @@ Table 1: Held-out log-likelihood gain of each arrival model over a constant rat
 </div>
 <p><strong>Poisson baseline.</strong> Arrivals are far from Poisson even within 15-minute bins (Fano factor about 60 for additions and cancellations, 6.5 for executions). Activity varies about eightfold across days, more than within a day, and the validation days are busier than most training days (<a href="#fig-seasonality" class="quarto-xref">Figure 1</a>). Time of day alone gains only 16.6 nats/s.</p>
 <p><strong>Queue-reactive.</strong> Queue state gains 22.9 nats/s, and 39.3 nats/s combined with time of day. The dependence comes mostly through the spread: at 1 tick, executions are several times more frequent and cancellations rise about threefold with queue size (<a href="#fig-qr" class="quarto-xref">Figure 2</a>).</p>
-<p><strong>Hawkes.</strong> Excitation dominates: the Hawkes gain is about 12 times that of the best non-Hawkes model, on every validation day and stream (<a href="#tbl-arrival" class="quarto-xref">Table 1</a>), and almost all of it sits at the 0.3 ms timescale. Trades excite the opposite side: an aggressive buy triggers about 1.3 bid joins, 0.6 bid improvements and 0.6 bid cancellations (<a href="#fig-branching" class="quarto-xref">Figure 3</a>). The fit is near-critical (spectral radius 0.97). Time-rescaling KS statistics fall from 0.28–0.44 to 0.04–0.09, but execution residuals remain overdispersed (<a href="#fig-qq" class="quarto-xref">Figure 4</a>).</p>
+<p><strong>Hawkes.</strong> Excitation dominates: the Hawkes gain is about 12 times that of the best non-Hawkes model, on every validation day and stream (<a href="#tbl-arrival" class="quarto-xref">Table 2</a>), and almost all of it sits at the 0.3 ms timescale. Trades excite the opposite side: an aggressive buy triggers about 1.3 bid joins, 0.6 bid improvements and 0.6 bid cancellations (<a href="#fig-branching" class="quarto-xref">Figure 3</a>). The fit is near-critical (spectral radius 0.97). Time-rescaling KS statistics fall from 0.28–0.44 to 0.04–0.09, but execution residuals remain overdispersed (<a href="#fig-qq" class="quarto-xref">Figure 4</a>).</p>
 <div id="tbl-logit" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-logit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 2: Logistic benchmark on 107,950 validation grid points (up-move rate 49.8%).
+Table 3: Logistic benchmark on 107,950 validation grid points (up-move rate 49.8%).
 </figcaption>
 <div aria-describedby="tbl-logit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -2554,19 +2611,14 @@ Table 2: Logistic benchmark on 107,950 validation grid points (up-move rate 49.
 </div>
 </figure>
 </div>
-<p><strong>Next-move benchmark.</strong> Queue imbalance improves log loss by 1.6% over the base rate on all five validation days; context and recent flow add only 0.07% (<a href="#tbl-logit" class="quarto-xref">Table 2</a>). Forecasts are calibrated but span only about 0.37–0.63 (<a href="#fig-logit" class="quarto-xref">Figure 5</a>).</p>
+<p><strong>Next-move benchmark.</strong> Queue imbalance improves log loss by 1.6% over the base rate on all five validation days; context and recent flow add only 0.07% (<a href="#tbl-logit" class="quarto-xref">Table 3</a>). Forecasts are calibrated but span only about 0.37–0.63 (<a href="#fig-logit" class="quarto-xref">Figure 5</a>).</p>
 <p><strong>Simulated forecasts.</strong> On 20,000 validation points, no simulated forecast beats the imbalance benchmark. Relative to it, log loss is 0.35% worse for Hawkes (worse on all five days), 0.9% for Poisson and 6.6% for queue-reactive. All models rank points about equally well (AUC about 0.585), so the gap is calibration. Queue-reactive forecasts respond far too strongly to imbalance (<a href="#fig-forecast" class="quarto-xref">Figure 6</a>).</p>
 <p><strong>Placement distances.</strong> Additions behind the best cluster at fixed offsets, notably 32–46 ticks (about 59% of behind-the-best additions, mostly 40-share orders). Power-law, exponential and lognormal tails are all rejected (<a href="#fig-placement" class="quarto-xref">Figure 7</a>); placement looks like point masses on a smooth background.</p>
 </section>
 <section id="sec-discussion" class="level1" data-number="5">
 <h1 data-number="5"><span class="header-section-number">5</span> Discussion and next steps</h1>
-<p>Order flow at the best quotes is dominated by sub-millisecond self- and cross-excitation rather than by seasonality or queue state, so a Hawkes model is needed for realistic simulation. Queue state and excitation capture different structure, which points to a Hawkes baseline that depends on queue state. The direction of the next move is only weakly predictable from the current book (AUC about 0.59); so far, simulated order flow does not add information beyond imbalance. The Hawkes model comes closest, and all three simulators are miscalibrated rather than uninformative.</p>
-<p>With the remaining time, we hope to:</p>
-<ol type="1">
-<li><strong>Add minor refinements using the diagnostics:</strong> a state-dependent Hawkes baseline, a day-level intensity scale, size marks or sweep handling for executions, and a nonlinear imbalance term for the benchmark.</li>
-<li><strong>Compare and contrast across instruments:</strong> extending the analysis to NVDA (small-tick) and KO (large-tick). Our models and simulations are able to handle multiple assets easily.</li>
-<li><strong>Final run:</strong> After validation, we will choose the best model and report test results.</li>
-</ol>
+<p><strong>Preliminary Results.</strong> Order flow at the best quotes is dominated by sub-millisecond self- and cross-excitation rather than by seasonality or queue state, so a Hawkes model is needed for realistic simulation. Queue state and excitation capture different structure, which points to a Hawkes baseline that depends on queue state. The direction of the next move is only weakly predictable from the current book (AUC about 0.59); so far, simulated order flow does not add information beyond imbalance. The Hawkes model comes closest, and all three simulators are miscalibrated rather than uninformative.</p>
+<p><strong>Further work.</strong> With the remaining time, we hope to extend the analysis to KO and NVDA. We will process them similarly to SPY. SPY is our small tick asset, while NVDA is medium and KO is our large tick asset. Modeling each instrument individually provides opportunities for comparison across differently behaving instruments. We can also use a joint Hawkes process to model the instruments together, i.e. looking for excitation across tickers.After final models are selected using validation, we will use our test set to report final results.</p>
 </section>
 <section id="references" class="level1 unnumbered">
 <h1 class="unnumbered">References</h1>

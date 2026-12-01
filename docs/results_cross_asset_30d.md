@@ -67,9 +67,28 @@ AUC of the benchmark and the simulated Hawkes forecast: SPY 0.587 and 0.585, NVD
 
 At a 1-tick spread every simulated model loses on every symbol. At 2 ticks Hawkes beats the benchmark for NVDA and KO, and so does Poisson (0.675 and 0.638). For NVDA and KO, the overall result therefore largely reflects how much time the symbol spends at 1 tick. SPY is the exception: Hawkes loses narrowly at every spread. There, next moves are mostly queue depletions, and the clustered same-side cancellations found in the SPY diagnosis are what the state-driven simulators miss.
 
+## Joint Hawkes model (cross-asset excitation)
+
+One Hawkes model over all 24 best-quote streams (3 instruments × 8), compared with each instrument's own model fitted with the same decays (the "3 fast" set), sampling (200k events per dimension) and days. Validation gain, nats per second:
+
+| | SPY | NVDA | KO |
+|---|---:|---:|---:|
+| Own model vs. time of day | 454.6 | 420.9 | 44.1 |
+| Joint vs. own model | +6.4 | +20.4 | +1.2 |
+| As a share of the own model's gain | 1.4% | 4.8% | 2.6% |
+| Per event | 0.03 | 0.12 | 0.09 |
+| Branching mass from the other instruments | 4.6% | 5.8% | 0.6% |
+
+- **Direction:** SPY leads NVDA. SPY events trigger about 0.10 NVDA events per NVDA stream, twice the reverse.
+- **Links:** the strongest links are same-direction: SPY improvements → NVDA joins on the same side, and SPY cancels → NVDA cancels on the same side.
+- **Timescale:** SPY↔NVDA excitation sits mostly at the 0.3 ms decay. KO's small influence is mostly at 0.3 s.
+- **Interpretation:** sub-millisecond co-movement between two Nasdaq books most likely reflects a common reaction to outside information, such as index futures or market makers quoting both names, rather than causation.
+- **Limits:** gains are summed over the 5 validation days, with no per-day interval.
+
 ## Answer so far
 
 - **Clustering and arrivals:** modelling clustering explains order arrivals by a wide margin for every symbol.
 - **Clustering and direction:** it does not yet beat queue imbalance at forecasting the direction of the next move. Hawkes ties the benchmark for NVDA and loses narrowly for SPY and KO.
 - **Tick size:** the dependence runs through the spread state rather than the symbol. Arrival-based forecasts are competitive at 2+ ticks and lose at 1 tick, where next moves are mostly queue depletions.
-- **Not done yet:** the joint Hawkes fit, which would measure excitation across instruments, and the test-day run.
+- **Cross-asset excitation:** small but consistent (see below).
+- **Not done yet:** the test-day run.
