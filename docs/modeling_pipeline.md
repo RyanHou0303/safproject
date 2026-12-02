@@ -107,20 +107,7 @@ From `seconds.npz` (`top_counts`): per-second counts of additions, executions an
 
 The full logistic model therefore has 42 features: 1 (imbalance) + 27 (context) + 14 (flow).
 
-### 3c. Microstructure features (added after the validation review)
-
-Three further groups (`saf.micro_features`), each tested as an addition to the context + flow model and all together as `micro`. Sources were checked before implementation (see the notes on what could and could not be verified).
-
-| Group | Features | Definition | Source and motivation |
-|---|---|---|---|
-| **F1** imbalance shape by spread | Imbalance-bin × spread-group dummies (replace the linear imbalance and imbalance × wide-spread terms) | 10 equal bins on [−1, 1] plus a separate bin for exactly 0, crossed with 1 / 2 / 3+ ticks; cells with under 500 training rows merge with the nearest populated bin in the same spread group; the most populated cell is the reference | Gould and Bonart (2016) find local (non-parametric) logistic fits slightly outperform the logistic in imbalance; Stoikov's micro-price (2018) discretizes imbalance and spread (full text not accessible; secondary sources). Our validation curves are steeper beyond ±0.75 and jump at zero |
-| **F2** depletion pressure | `dep1`, `dep10`, `net1`, `net10` | For each side, R = shares removed by executions and cancels at the best and J = shares added by joins and improvements over [t − w, t), w = 1, 10 s; q = best-queue size. `dep` = R/(q + R) bid minus ask; `net` = (J − R)/(q + R) bid minus ask | Cont and de Larrard (2013): with balanced flow the up-move probability depends only on the two queue sizes; with unbalanced flow, depletion times depend on the rates. Our diagnosis found clustered same-side cancels that a size-only state misses |
-| **F4** last move and level age | `last_dir`, `last_dir × log(1 + time since)`, `last_dir × 1{1 tick}`, `log(1 + age_bid) − log(1 + age_ask)`, `fresh_bid`, `fresh_ask` | Sign of the last mid-price change at or before t and the seconds since it; age of the current best bid and ask prices; fresh = age under 1 s | Robert and Rosenbaum (2011): alternations vs. continuations of price changes for large-tick assets; Huang, Lehalle and Rosenbaum (2015): mean-reverting reference-price moves; Cont and de Larrard (2013): new queue sizes after a move. Share of 1-second mid changes that reverse the previous one on training days: KO 0.56, NVDA 0.51, SPY 0.50 |
-
-F4 needs event-time quote changes, which the original processing did not keep: `scripts/quote_changes.py` replays each day once more and writes `quote_changes.npz` (every best bid/ask price change), and fails a day unless the next-move labels rebuilt from it equal `grid.npz` exactly.
-
-
-### 3d. Features inside the arrival models
+### 3c. Features inside the arrival models
 
 The arrival models use the same kinds of information, but as intensities of each stream rather than as regression inputs:
 
@@ -142,7 +129,6 @@ P(y_t = 1 | x_t) = 1 / (1 + exp(−(θ₀ + θᵀx_t)))
 | `imbalance` | Queue imbalance. **This is the benchmark.** |
 | `imbalance_context` | + spread group, imbalance × wide spread, log depth, time-of-day bin |
 | `imbalance_context_flow` | + recent order-flow counts and order-flow imbalance |
-| `flow_f1`, `flow_f2`, `flow_f4`, `micro` | context + flow plus F1, F2, F4, or all three (section 3c) |
 
 The logistic models produce probabilities directly; they do not use the simulator. They are fitted by minimizing log loss (section 7), the same loss they are evaluated on.
 
