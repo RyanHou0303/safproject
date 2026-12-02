@@ -1,0 +1,175 @@
+{
+  "symbol": "KO",
+  "frozen_at": "2026-12-02T10:35:25-05:00",
+  "git_commit": "d74725a07320015e8eea4ad91d49b5d85bab6218",
+  "src_uncommitted_changes": false,
+  "manifest": "configs/spy_30d.csv",
+  "processed_dir": "data/processed/ko_30d",
+  "days": {
+    "train": [
+      "2026-10-16",
+      "2026-10-19",
+      "2026-10-20",
+      "2026-10-21",
+      "2026-10-22",
+      "2026-10-23",
+      "2026-10-26",
+      "2026-10-27",
+      "2026-10-28",
+      "2026-10-29",
+      "2026-10-30",
+      "2026-11-02",
+      "2026-11-03",
+      "2026-11-04",
+      "2026-11-05",
+      "2026-11-06",
+      "2026-11-09",
+      "2026-11-10",
+      "2026-11-11",
+      "2026-11-12"
+    ],
+    "validation": [
+      "2026-11-13",
+      "2026-11-16",
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19"
+    ],
+    "test": [
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-27"
+    ]
+  },
+  "conventions": {
+    "streams": [
+      "bid_add",
+      "ask_add",
+      "bid_execution",
+      "ask_execution",
+      "bid_cancel",
+      "ask_cancel"
+    ],
+    "tick_px": 10000000.0,
+    "bin_s": 900,
+    "n_bins": 24
+  },
+  "logistic": {
+    "lookback_s": 10,
+    "specs": {
+      "base_rate": null,
+      "imbalance": "imbalance",
+      "imbalance_context": "context",
+      "imbalance_context_flow": "flow"
+    },
+    "benchmark": "imbalance",
+    "C": 1.0,
+    "max_iter": 2000,
+    "standardize": true,
+    "clip": 1e-06
+  },
+  "queue_reactive": {
+    "n_buckets": 8,
+    "min_exposure_s": 60.0
+  },
+  "hawkes": {
+    "selection": "best",
+    "selected": "9 scales",
+    "decays": [
+      3000.0,
+      1000.0,
+      300.0,
+      100.0,
+      30.0,
+      10.0,
+      3.0,
+      1.0,
+      0.3
+    ],
+    "max_events_per_dim": 500000,
+    "collect_seed": 42,
+    "model_file": "notebooks/test_configs/ko_hawkes.json",
+    "model_sha256": "1637cd00e09472edbd6b5035f351e7f6a32e0be353f13492b87d197eaeb325e5"
+  },
+  "simulation": {
+    "points_per_day": 4000,
+    "paths": 1000,
+    "t_cap_s": 10.0,
+    "seed": 7,
+    "size_days": [
+      "2026-10-16",
+      "2026-10-22",
+      "2026-10-28",
+      "2026-11-03",
+      "2026-11-09"
+    ],
+    "size_seeds": {
+      "raw": 1,
+      "merged": 2
+    },
+    "jobs": 6,
+    "chunk": 100,
+    "models": {
+      "poisson_tod": "sampler_raw",
+      "qr_tod": "sampler_raw",
+      "hawkes": "sampler_merged"
+    }
+  },
+  "evaluation": {
+    "bootstrap_B": 2000,
+    "bootstrap_seed": 7,
+    "block_s": 900
+  },
+  "validation_reference": {
+    "points": 20000,
+    "log_loss": {
+      "base_rate": 0.6930822871606596,
+      "imbalance": 0.6738360333451666,
+      "imbalance_context_flow": 0.67148003902443,
+      "poisson_tod": 0.6869067555968974,
+      "qr_tod": 0.6971921283006342,
+      "hawkes": 0.677842383330764
+    },
+    "auc": {
+      "imbalance": 0.6130108950614249,
+      "imbalance_context_flow": 0.6186517672404175,
+      "poisson_tod": 0.611413981459922,
+      "qr_tod": 0.61833512389511,
+      "hawkes": 0.6116505438429467
+    },
+    "paired_gain_vs_imbalance": {
+      "base_rate": {
+        "gain": -0.01924625381549295,
+        "day_ci_low": -0.02391839085797843,
+        "day_ci_high": -0.015946616994267887,
+        "days_positive": "0/5"
+      },
+      "imbalance_context_flow": {
+        "gain": 0.0023559943207366366,
+        "day_ci_low": 5.3688941565728974e-05,
+        "day_ci_high": 0.004674154839343531,
+        "days_positive": "3/5"
+      },
+      "poisson_tod": {
+        "gain": -0.013070722251730732,
+        "day_ci_low": -0.018418876766786448,
+        "day_ci_high": -0.0077225677366749845,
+        "days_positive": "0/5"
+      },
+      "qr_tod": {
+        "gain": -0.023356094955467498,
+        "day_ci_low": -0.03226433277163923,
+        "day_ci_high": -0.01577281599286216,
+        "days_positive": "0/5"
+      },
+      "hawkes": {
+        "gain": -0.004006349985597326,
+        "day_ci_low": -0.006971355753549406,
+        "day_ci_high": -0.0008781356721083597,
+        "days_positive": "1/5"
+      }
+    }
+  }
+}
