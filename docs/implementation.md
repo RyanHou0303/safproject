@@ -158,7 +158,7 @@ flowchart TD
     Book -->|Initial queue state| Simulator
 
     Features --> Regimes["Liquidity regimes<br/>Pending"]
-    Logistic --> Evaluation["Common forecast evaluation<br/>Brier, log loss, calibration, day bootstrap<br/>Notebook prototype"]
+    Logistic --> Evaluation["Common forecast evaluation<br/>Brier, log loss, calibration, block bootstrap, HAC test<br/>Notebook prototype"]
     Simulator --> Evaluation
     Labels -->|Observed outcomes| Evaluation
     Regimes --> Evaluation

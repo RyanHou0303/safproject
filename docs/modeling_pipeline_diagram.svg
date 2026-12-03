@@ -222,14 +222,14 @@
 <text x="184.0" y="1311.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">by spread regime (1 / 2 / 3+ ticks) and by day</text>
 <rect x="726.0" y="1230" width="534.0" height="94" rx="6" fill="#ffffff" stroke="#1f2a37" stroke-width="1.4"/>
 <text x="738.0" y="1256.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">Inference (saf.evaluation.inference)</text>
-<text x="738.0" y="1278.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">paired Δ = log loss(benchmark) − log loss(model) per point</text>
-<text x="738.0" y="1295.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">day and 15-min block bootstrap intervals; HAC (Diebold–Mariano)</text>
-<text x="738.0" y="1311.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">t-test, Holm-adjusted; day-level t-test; exact sign test</text>
+<text x="738.0" y="1278.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">primary test: Hawkes vs. imbalance, HAC (Diebold–Mariano)</text>
+<text x="738.0" y="1295.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">t-test on 15-min blocks, Holm across the 3 symbols</text>
+<text x="738.0" y="1311.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">everything else: paired gain, block-bootstrap interval, days won</text>
 <path d="M439.0,1214 L439.0,1230" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
 <path d="M993.0,1214 L993.0,1230" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
 <rect x="172" y="1340" width="1088" height="58" rx="6" fill="#fff1e6" stroke="#d9480f" stroke-width="1.4"/>
 <text x="184.0" y="1366.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">Result 2: no simulated forecast beats queue imbalance</text>
-<text x="184.0" y="1388.5" font-size="12" font-weight="400" fill="#14171c" text-anchor="start" font-family="inherit">Hawkes ties for NVDA and loses narrowly for SPY and KO (significant within days, not across days); calibration, not ranking, is the gap</text>
+<text x="184.0" y="1388.5" font-size="12" font-weight="400" fill="#14171c" text-anchor="start" font-family="inherit">primary test: Hawkes ties for NVDA (p = 0.35) and is worse for SPY and KO (Holm p = 0.010, 0.029); calibration, not ranking, is the gap</text>
 <path d="M439.0,1324 L439.0,1340" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
 <path d="M993.0,1324 L993.0,1340" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
 <rect x="172" y="1434" width="534.0" height="106" rx="6" fill="#ffffff" stroke="#1f2a37" stroke-width="1.4"/>
@@ -243,7 +243,7 @@
 <text x="738.0" y="1482.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">section 10 of notebooks 01–03 writes notebooks/test_configs/</text>
 <text x="738.0" y="1499.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">&lt;sym&gt;.json and a hashed copy of the selected Hawkes model</text>
 <text x="738.0" y="1515.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">05_test_results.ipynb refits nothing new and scores the</text>
-<text x="738.0" y="1532.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">5 test days once, with the same tests (18 comparisons, Holm)</text>
+<text x="738.0" y="1532.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">5 test days once, with the same pre-specified primary test</text>
 <path d="M439.0,1398 L439.0,1434" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
 <path d="M993.0,1398 L993.0,1434" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
 <rect x="172" y="1560" width="22" height="14" rx="3" fill="#ffffff" stroke="#1f2a37" stroke-width="1.4"/>

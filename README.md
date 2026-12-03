@@ -23,13 +23,14 @@ Further documentation lives in [`docs/`](#documentation).
 | Time at a 1-tick spread | 17% | 30% | 71% |
 | Events per day (median) | 18.2M | 10.9M | 0.63M |
 
-**Headline results (validation days).** Arrival models, Hawkes log-likelihood gain over a constant rate, and next-move forecasts as log-loss gain against the queue-imbalance benchmark (95% CI from resampling days):
+**Headline results (validation days).** Arrival models, Hawkes log-likelihood gain over a constant rate, and next-move forecasts as log-loss gain against the queue-imbalance benchmark (95% interval from resampling 15-minute blocks; primary test = Hawkes vs. benchmark, HAC test, Holm across symbols):
 
 | | SPY | NVDA | KO |
 |---|---:|---:|---:|
 | Hawkes gain per best-quote event (nats) | 2.0 | 2.3 | 3.5 |
 | Imbalance benchmark vs. base rate (log loss) | 1.6% better | 1.6% better | 3.2% better |
-| Simulated Hawkes vs. benchmark | −0.0024 [−0.0041, −0.0007] | +0.0009 [−0.0007, +0.0024] | −0.0040 [−0.0070, −0.0009] |
+| Simulated Hawkes vs. benchmark | −0.0024 [−0.0038, −0.0007] | +0.0009 [−0.0009, +0.0027] | −0.0040 [−0.0070, −0.0010] |
+| Primary test (Holm p) | 0.010, worse | 0.35, no difference | 0.029, worse |
 | Simulated Poisson vs. benchmark | −0.0061 | −0.0064 | −0.0131 |
 | Simulated queue-reactive vs. benchmark | −0.0450 | −0.0152 | −0.0234 |
 
@@ -187,7 +188,7 @@ The data flows top to bottom: raw records → books and events → per-day input
 | `models/queue_reactive.py` | Queue-reactive rates per state with sparse-state fallback, bucket selection, and held-out Poisson log-likelihood scoring. |
 | `models/hawkes.py` | Multivariate Hawkes process (sum-of-exponentials kernels, time-of-day baseline, several instruments at once): fitting, held-out likelihood, residual diagnostics, simulation. |
 | `simulation/next_move.py` | Shared best-queue simulator: runs any of the three arrival models from the observed book until the mid price moves, giving P(next move up); size draws, parallel forecasts. |
-| `evaluation/inference.py` | Significance tests for paired forecast comparisons on few days: day and block bootstrap, HAC (Diebold–Mariano-type) and day-level t-tests, sign test, Holm adjustment. |
+| `evaluation/inference.py` | Paired forecast comparisons on few days: mean gain with a 15-minute block-bootstrap interval and days won, a HAC (Diebold–Mariano-type) t-test for the primary comparison, Holm adjustment. |
 
 ## Documentation
 

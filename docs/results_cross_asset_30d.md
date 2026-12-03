@@ -45,15 +45,16 @@ The ranking is the same for all three symbols. Excitation explains more per even
 
 ## Next-move forecasts
 
-20,000 validation points per symbol, the same points for every model of that symbol. Paired log-loss gain against the queue-imbalance benchmark (positive is better), with 95% intervals from resampling days and the number of validation days on which the model wins:
+20,000 validation points per symbol, the same points for every model of that symbol. Paired log-loss gain against the queue-imbalance benchmark (positive is better), with 95% intervals from resampling 15-minute blocks and the number of validation days on which the model wins. The primary test (Hawkes vs. the benchmark, HAC t-test, Holm across the three symbols) is in the last row:
 
 | Forecast | SPY | NVDA | KO |
 |---|---|---|---|
-| Base rate | −0.0108 [−0.0146, −0.0070] 0/5 | −0.0101 [−0.0125, −0.0079] 0/5 | −0.0192 [−0.0239, −0.0159] 0/5 |
-| Logistic + context + flow | +0.0002 [−0.0004, +0.0010] 3/5 | +0.0010 [+0.0007, +0.0013] 5/5 | +0.0024 [+0.0001, +0.0047] 3/5 |
-| Simulated Poisson | −0.0061 [−0.0085, −0.0038] 0/5 | −0.0064 [−0.0090, −0.0039] 0/5 | −0.0131 [−0.0184, −0.0077] 0/5 |
-| Simulated queue-reactive | −0.0450 [−0.0511, −0.0386] 0/5 | −0.0152 [−0.0192, −0.0108] 0/5 | −0.0234 [−0.0323, −0.0158] 0/5 |
-| Simulated Hawkes | −0.0024 [−0.0041, −0.0007] 0/5 | +0.0009 [−0.0007, +0.0024] 3/5 | −0.0040 [−0.0070, −0.0009] 1/5 |
+| Base rate | −0.0108 [−0.0133, −0.0085] 0/5 | −0.0101 [−0.0124, −0.0078] 0/5 | −0.0192 [−0.0225, −0.0159] 0/5 |
+| Logistic + context + flow | +0.0002 [−0.0004, +0.0008] 3/5 | +0.0010 [+0.0005, +0.0015] 5/5 | +0.0024 [+0.0008, +0.0039] 3/5 |
+| Simulated Poisson | −0.0061 [−0.0079, −0.0043] 0/5 | −0.0064 [−0.0086, −0.0044] 0/5 | −0.0131 [−0.0173, −0.0089] 0/5 |
+| Simulated queue-reactive | −0.0450 [−0.0494, −0.0402] 0/5 | −0.0152 [−0.0182, −0.0122] 0/5 | −0.0234 [−0.0293, −0.0177] 0/5 |
+| Simulated Hawkes | −0.0024 [−0.0038, −0.0007] 0/5 | +0.0009 [−0.0009, +0.0027] 3/5 | −0.0040 [−0.0070, −0.0010] 1/5 |
+| **Primary test** (Hawkes, Holm p) | 0.010, worse | 0.35, no difference | 0.029, worse |
 
 AUC of the benchmark and the simulated Hawkes forecast: SPY 0.587 and 0.585, NVDA 0.583 and 0.592, KO 0.613 and 0.612. The simulated forecasts rank points as well as the benchmark and lose through calibration: they are overconfident, queue-reactive most of all.
 

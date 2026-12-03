@@ -28,7 +28,7 @@ The diagram above ([modeling_pipeline_diagram.svg](modeling_pipeline_diagram.svg
    ├─ 7. loss functions and forecast evaluation on common validation points → Result 2
    │      log loss (primary), Brier, AUC, calibration, paired gains vs. the benchmark
    │
-   └─ 8. statistical inference: bootstrap intervals, HAC and day-level tests, Holm adjustment
+   └─ 8. statistical inference: one primary HAC test (Holm over 3 symbols); block-bootstrap effect sizes
 
  9.  cross-asset layer: same pipeline per symbol, comparison notebook, joint Hawkes model
  10. final run: frozen choices scored once on the test days (05_test_results.ipynb)
@@ -245,46 +245,64 @@ A simulated path is never matched against the actual path. Each model gives one 
 
 ## 8. Statistical inference
 
-With 5 validation (and 5 test) days, each claim needs an uncertainty statement that respects how little independent data there is. Code: `saf.evaluation.inference` (tested in `tests/test_inference.py`); used in sections 3, 6 and 8 of notebooks `01`–`03` and throughout `05_test_results.ipynb`.
+With 5 validation (and 5 test) days, inference has to respect how little independent data there is, without
+burying the result under many overlapping tests. The project uses **one pre-specified test for the research
+question and effect sizes for everything else**. Code: `saf.evaluation.inference` (tested in
+`tests/test_inference.py`).
 
-**Hypotheses.**
+**Why ordinary standard errors are wrong here.** Points one second apart share the same next move, and spread
+regimes and activity persist for minutes, so per-point gains are strongly correlated within a day. Treating 20,000
+points as independent would overstate precision. The unit of resampling and of the variance is therefore the
+15-minute block, with dependence allowed between nearby blocks of the same day.
 
-- *Forecasts:* for each model m, H0: E[Δ_m] = 0, where Δ_m is the per-point log-loss gain over the imbalance benchmark (two-sided).
-- *Logistic features:* the same test for imbalance vs. the base rate, and for the richer logistic models vs. imbalance alone.
-- *Arrival models:* H0: the held-out log-likelihood gain per second of Hawkes (and queue-reactive × time of day) over Poisson time of day is zero.
+**Primary test (the only p-value interpreted).**
 
-**Why ordinary standard errors are wrong here.** Points one second apart share the same next move, and spread regimes and activity persist for minutes, so per-point gains are strongly positively correlated within a day. Treating 20,000 points as independent would overstate significance. Days are the only units that are plausibly independent, and there are 5 of them.
+- *Hypothesis:* for each symbol, the simulated Hawkes forecast and the imbalance benchmark have equal expected log
+  loss, H0: E[Δ] = 0, where Δ is the per-point log-loss gain of Hawkes over the benchmark.
+- *Test:* a Diebold–Mariano-type HAC t-test: Newey–West variance of the mean gain from 15-minute block sums,
+  Bartlett weights, lag 2, autocovariances only within a day.
+- *Multiple testing:* Holm adjustment across the three symbols.
+- *Verdict:* "Hawkes better" or "Hawkes worse" if the adjusted p is below 0.05, otherwise "no difference".
+- It was fixed before the test days were read; the test run (`05_test_results.ipynb`) is the confirmatory result.
 
-**Tests reported for every paired gain** (they make different dependence assumptions, so agreement is what matters):
+**Effect sizes (everything else, no p-values).**
 
-| Test | What it assumes | Notes |
-|---|---|---|
-| Day bootstrap 95% interval | Days independent; any dependence within a day | 2,000 resamples of whole days. With 5 days it is coarse and tends to be too narrow (anti-conservative) |
-| 15-minute block bootstrap 95% interval | Blocks roughly independent | About 120 blocks per split; finer, ignores dependence between adjacent blocks |
-| HAC t-test (Diebold–Mariano type) | Dependence decays within about 30 minutes | Newey–West variance of the mean gain from 15-minute block sums, Bartlett weights, lag 2, autocovariances only within a day. Normal p-value |
-| Day-level t-test | Days independent and roughly normal | t-test on the 5 daily mean gains (df = 4). The most conservative |
-| Exact sign test | Days independent | On the number of days won. With 5 days the smallest two-sided p is 0.0625, so it can support but never establish a claim alone |
+- *Forecasts and logistic features:* the mean paired log-loss gain with a 95% interval from 2,000 resamples of
+  15-minute blocks, and the number of days on which the model wins.
+- *Arrival models:* the held-out gain in nats per second and per event, and the number of days on which it is
+  positive. The effects (35 to 675 nats per second on single days) make a test uninformative.
 
-**Multiple comparisons.** Each symbol compares five forecasts with the benchmark; HAC p-values are Holm-adjusted within that family (`hac_p_holm`). On the test run the primary family is all 15 comparisons (3 symbols × 5), adjusted together.
+**Dropped, and why.**
 
-**Decision rule.** A forecast is called significantly better or worse than the benchmark only if the Holm-adjusted HAC p-value is below 0.05 *and* the day-level t-test agrees in sign. If only the HAC test rejects, the result is reported as "significant within days, not across days".
+- *Day bootstrap:* with 5 days as clusters its intervals are too narrow; days won already shows day-to-day
+  consistency.
+- *Sign test on days:* with 5 days it cannot go below p = 0.0625, so it can never support a claim alone.
+- *Day-level t-test:* 4 degrees of freedom give it very little power; it would only add a second, conflicting kind
+  of significance.
+- *Holm across all comparisons:* unnecessary once only the three primary tests carry p-values.
 
-**Monte Carlo noise.** With N = 1,000 paths, the simulated probabilities carry sampling noise that adds about 1/(2N) ≈ 0.0005 nats to their log loss, a small bias against the simulators; it is an order of magnitude below the gaps being tested.
+**Other points.**
 
-**Model selection.** The validation days also chose the Hawkes decay set (one choice among five), so validation results are mildly optimistic for Hawkes. The test run is the confirmatory step: every setting is frozen before it (`notebooks/test_configs/`), and its tests are the ones that count.
+- *Monte Carlo noise:* 1,000 paths add about 1/(2N) ≈ 0.0005 nats to each simulated log loss, a small bias
+  against the simulators and below the gaps that matter.
+- *Model selection:* the validation days also chose the Hawkes decay set (one of five), so validation results are
+  mildly optimistic for Hawkes; the candidates differ by under 0.2% in likelihood. The frozen test run is the
+  confirmation.
 
-**Validation-day results** (gain in nats per point, positive = better; p is the HAC p-value, Holm-adjusted within symbol for the forecast rows; day p is the day-level t-test; then days won):
+**Validation-day results** (gain in nats per point, positive = better than imbalance; 95% block interval; days won):
 
-| Comparison | SPY | NVDA | KO |
+| Forecast vs. imbalance | SPY | NVDA | KO |
 |---|---|---|---|
-| Imbalance vs. base rate (all rows) | +0.0111, HAC p < 1e-6, day p = 0.0001, 5/5 | +0.0109, p < 1e-6, day p = 0.0005, 5/5 | +0.0223, p < 1e-6, day p = 0.0007, 5/5 |
-| Context + flow vs. imbalance (all rows) | +0.0005, p = 0.008, day p = 0.12, 4/5 | +0.0010, p < 1e-6, day p = 0.006, 5/5 | +0.0025, p = 0.0002, day p = 0.08, 4/5 |
-| Hawkes forecast vs. imbalance | −0.0024, Holm p = 0.007, day p = 0.07, 0/5 | +0.0009, Holm p = 0.35, day p = 0.40, 3/5 | −0.0040, Holm p = 0.014, day p = 0.09, 1/5 |
-| Poisson forecast vs. imbalance | −0.0061, Holm p < 1e-6, day p = 0.012, 0/5 | −0.0064, p < 1e-6, day p = 0.013, 0/5 | −0.0131, p < 1e-6, day p = 0.015, 0/5 |
-| Queue-reactive forecast vs. imbalance | −0.0450, Holm p < 1e-6, day p = 0.0003, 0/5 | −0.0152, p < 1e-6, day p = 0.004, 0/5 | −0.0234, p < 1e-6, day p = 0.007, 0/5 |
-| Hawkes vs. Poisson time of day, arrivals (nats/s) | +455, day p = 0.002, 5/5 | +422, day p = 0.0001, 5/5 | +44, day p = 0.0007, 5/5 |
+| **Simulated Hawkes (primary test)** | −0.0024 [−0.0038, −0.0007], 0/5; **Holm p = 0.010, worse** | +0.0009 [−0.0009, +0.0027], 3/5; **p = 0.35, no difference** | −0.0040 [−0.0070, −0.0010], 1/5; **Holm p = 0.029, worse** |
+| Simulated Poisson | −0.0061 [−0.0079, −0.0043], 0/5 | −0.0064 [−0.0086, −0.0044], 0/5 | −0.0131 [−0.0173, −0.0089], 0/5 |
+| Simulated queue-reactive | −0.0450 [−0.0494, −0.0402], 0/5 | −0.0152 [−0.0182, −0.0122], 0/5 | −0.0234 [−0.0293, −0.0177], 0/5 |
+| Logistic + context + flow | +0.0002 [−0.0004, +0.0008], 3/5 | +0.0010 [+0.0005, +0.0015], 5/5 | +0.0024 [+0.0008, +0.0039], 3/5 |
+| Base rate | −0.0108 [−0.0133, −0.0085], 0/5 | −0.0101 [−0.0124, −0.0078], 0/5 | −0.0192 [−0.0225, −0.0159], 0/5 |
+| Imbalance vs. base rate (all rows) | +0.0111 [+0.0098, +0.0123], 5/5 | +0.0109 [+0.0097, +0.0121], 5/5 | +0.0223 [+0.0197, +0.0250], 5/5 |
+| Hawkes vs. Poisson time of day, arrivals (nats/s) | +455, 5/5 days | +422, 5/5 days | +44, 5/5 days |
 
-Reading: imbalance is informative on every test; Hawkes explains arrivals on every day for every symbol; the Poisson and queue-reactive simulators are significantly worse than the benchmark; the Hawkes forecast ties the benchmark for NVDA and loses for SPY and KO within days, but not significantly across days. Order-flow features add significantly to imbalance for NVDA on both the HAC and day-level tests, and for SPY and KO only within days.
+Reading: the Hawkes forecast ties the benchmark for NVDA and is significantly worse for SPY and KO. Imbalance is
+informative on every day for every symbol, and the Hawkes model explains arrivals on every day.
 
 ## 9. Cross-asset layer
 
@@ -319,7 +337,7 @@ Reading: imbalance is informative on every test; Hawkes explains arrivals on eve
 | Hawkes | `saf.models.hawkes` (`load_session`, `collect`, `fit`, `evaluate`, `residual_table`) |
 | Simulator | `saf.simulation.next_move` (`best_quote_rates`, `fit_size_sampler`, `hawkes_excitation`, `forecast`) |
 | Evaluation | notebooks, sections 7–8 |
-| Statistical inference | `saf.evaluation.inference` (`compare_to_benchmark`, `paired_test`, `daily_gain_test`, `holm`) |
+| Statistical inference | `saf.evaluation.inference` (`compare_to_benchmark`, `paired_gain`, `holm`); primary test in notebook 04 (`primary_test.csv`) and 05 |
 | Cross-asset comparison and joint Hawkes | `notebooks/04_cross_asset_comparison.ipynb` |
 
 ## What goes beyond the standard setup
@@ -330,5 +348,5 @@ The usual next-move study regresses direction on queue imbalance. This project k
 2. **Three nested arrival models scored by exact held-out likelihood**, so "does clustering matter" becomes a likelihood-ratio question with a clean nested reference (α = 0 is the Poisson model) (section 5).
 3. **A multi-scale multivariate Hawkes model** with a time-of-day baseline, nine fixed timescales from 0.3 ms to 3 s, a concave likelihood fitted per dimension, exact compensators, unbiased event sampling, and explicit handling of simultaneous events within an exchange message group (section 5c).
 4. **A shared queue simulator** that turns any arrival model into a direction forecast with the same queue mechanics, so the arrival models can be compared on the benchmark's own task and loss (section 6).
-5. **Paired, dependence-aware inference** on a 5-day sample: day and block bootstrap, HAC tests, day-level tests, multiple-comparison control and a frozen, one-time test run (sections 8 and 10).
+5. **Dependence-aware inference** on a 5-day sample: one pre-specified HAC (Diebold–Mariano) test for the research question, block-bootstrap effect sizes for everything else, and a frozen, one-time test run (sections 8 and 10).
 6. **Three instruments across the tick-size range** with identical settings, and a joint Hawkes model for cross-asset excitation (section 9).

@@ -30,16 +30,16 @@ Hawkes counts events after the tie policy (25.26M validation events) and queue-r
 
 Each arrival model drives one shared simulator of the best queues from the observed book at a validation grid point until the first mid-price change, giving P(next move up). Paths use the model's intensities (Hawkes paths start from the observed excitation) and shared rules: joins add shares, executions and cancellations remove a fraction of the own queue drawn from training events in the same stream and queue bucket, and emptying a queue or improving the quote ends the path. Scored on 20,000 validation points (4,000 per day, 1,000 paths each), the same points for every model:
 
-| Forecast | Log loss | AUC | Gain vs. imbalance (nats) | 95% CI, resampling days | Days better |
+| Forecast | Log loss | AUC | Gain vs. imbalance (nats) | 95% interval, 15-min blocks | Days better |
 |---|---:|---:|---:|:---:|:---:|
-| Base rate | 0.6931 | — | −0.0108 | [−0.0146, −0.0070] | 0/5 |
+| Base rate | 0.6931 | — | −0.0108 | [−0.0133, −0.0085] | 0/5 |
 | Logistic: imbalance (benchmark) | 0.6823 | 0.587 | — | — | — |
-| Logistic: + context + flow | 0.6821 | 0.587 | 0.0002 | [−0.0004, 0.0010] | 3/5 |
-| Simulated: Poisson time of day | 0.6885 | 0.584 | −0.0061 | [−0.0085, −0.0038] | 0/5 |
-| Simulated: queue-reactive × time of day | 0.7273 | 0.585 | −0.0450 | [−0.0511, −0.0386] | 0/5 |
-| Simulated: Hawkes | 0.6847 | 0.585 | −0.0024 | [−0.0041, −0.0007] | 0/5 |
+| Logistic: + context + flow | 0.6821 | 0.587 | 0.0002 | [−0.0004, 0.0008] | 3/5 |
+| Simulated: Poisson time of day | 0.6885 | 0.584 | −0.0061 | [−0.0079, −0.0043] | 0/5 |
+| Simulated: queue-reactive × time of day | 0.7273 | 0.585 | −0.0450 | [−0.0494, −0.0402] | 0/5 |
+| Simulated: Hawkes | 0.6847 | 0.585 | −0.0024 | [−0.0038, −0.0007] | 0/5 |
 
-No simulated forecast beats the imbalance benchmark; Hawkes comes closest (0.35% worse log loss), and Hawkes and Poisson still beat the base rate. All models rank points about equally well, so the gap is calibration: queue-reactive forecasts respond far too strongly to imbalance (0.19 and 0.82 at the extremes, against observed frequencies of about 0.34 and 0.66), and all three simulators lean slightly upward (mean forecast 0.513–0.523 against an up-rate of 0.500). Monte Carlo noise adds about 0.0005 nats. Forecasts are saved to `artifacts/spy_30d/forecasts_validation.parquet`; see notebook sections 7–8.
+No simulated forecast beats the imbalance benchmark; Hawkes comes closest (0.35% worse log loss; primary test HAC p = 0.003, 0.010 after Holm across the three symbols), and Hawkes and Poisson still beat the base rate. All models rank points about equally well, so the gap is calibration: queue-reactive forecasts respond far too strongly to imbalance (0.19 and 0.82 at the extremes, against observed frequencies of about 0.34 and 0.66), and all three simulators lean slightly upward (mean forecast 0.513–0.523 against an up-rate of 0.500). Monte Carlo noise adds about 0.0005 nats. Forecasts are saved to `artifacts/spy_30d/forecasts_validation.parquet`; see notebook sections 7–8.
 
 ## Findings
 
