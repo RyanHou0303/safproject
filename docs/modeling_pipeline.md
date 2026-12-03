@@ -4,6 +4,10 @@ This page describes the whole modeling workflow, from raw Nasdaq messages to sco
 
 ## Overview
 
+![Modeling pipeline, from raw Databento data to scored forecasts](modeling_pipeline_diagram.svg)
+
+The diagram above ([modeling_pipeline_diagram.svg](modeling_pipeline_diagram.svg), drawn by `scripts/make_pipeline_diagram.py`) shows the same flow as a system view; the text version follows.
+
 ```text
  raw MBO messages (one .dbn.zst per UTC day)
    │  1. replay and classify                      scripts/process_days.py
