@@ -1,0 +1,259 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1600" viewBox="0 0 1280 1600" role="img"
+ aria-label="Modeling pipeline from raw Databento data to scored next-move forecasts"
+ font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>Modeling pipeline</title>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" fill="#1f2a37"/></marker></defs>
+<rect width="1280" height="1600" fill="#ffffff"/>
+<text x="22" y="42" font-size="24" font-weight="700" fill="#14171c">Modeling pipeline: raw Databento data to scored next-move forecasts</text>
+<text x="22" y="66" font-size="13" fill="#4d5562">Same pipeline and settings for SPY, NVDA and KO. Steps 1–3 run once per symbol-day; steps 5–7 per symbol in notebooks 01–03.</text>
+<rect x="0" y="90" width="1280" height="134" fill="#f4f6f9"/>
+<text x="22.0" y="120.0" font-size="22" font-weight="700" fill="#1240e0" text-anchor="start" font-family="inherit">1</text>
+<text x="52.0" y="118.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">Raw data</text>
+<text x="52.0" y="136.0" font-size="11" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">data/raw/</text>
+<text x="52.0" y="150.0" font-size="11" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">XNAS.ITCH/</text>
+<text x="52.0" y="164.0" font-size="11" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">&lt;SYMBOL&gt;/</text>
+<text x="22.0" y="264.0" font-size="22" font-weight="700" fill="#1240e0" text-anchor="start" font-family="inherit">2</text>
+<text x="52.0" y="262.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">Replay</text>
+<text x="52.0" y="280.0" font-size="11" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">scripts/</text>
+<text x="52.0" y="294.0" font-size="11" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">process_days.py,</text>
+<text x="52.0" y="308.0" font-size="11" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">one process per</text>
+<text x="52.0" y="322.0" font-size="11" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">symbol-day</text>
+<rect x="0" y="544" width="1280" height="132" fill="#f4f6f9"/>
+<text x="22.0" y="574.0" font-size="22" font-weight="700" fill="#1240e0" text-anchor="start" font-family="inherit">3</text>
+<text x="52.0" y="572.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">Processed</text>
+<text x="52.0" y="590.0" font-size="11" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">data/processed/</text>
+<text x="52.0" y="604.0" font-size="11" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">&lt;symbol&gt;_30d/</text>
+<text x="52.0" y="618.0" font-size="11" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">&lt;SYMBOL&gt;_</text>
+<text x="52.0" y="632.0" font-size="11" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">&lt;date&gt;/</text>
+<text x="22.0" y="716.0" font-size="22" font-weight="700" fill="#1240e0" text-anchor="start" font-family="inherit">4</text>
+<text x="52.0" y="714.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">Split</text>
+<text x="52.0" y="732.0" font-size="11" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">configs/</text>
+<text x="52.0" y="746.0" font-size="11" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">spy_30d.csv; one</text>
+<text x="52.0" y="760.0" font-size="11" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">chronological split</text>
+<text x="52.0" y="774.0" font-size="11" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">for all symbols</text>
+<rect x="0" y="780" width="1280" height="190" fill="#f4f6f9"/>
+<text x="22.0" y="810.0" font-size="22" font-weight="700" fill="#1240e0" text-anchor="start" font-family="inherit">5</text>
+<text x="52.0" y="808.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">Fit</text>
+<text x="52.0" y="826.0" font-size="11" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">training days only</text>
+<text x="52.0" y="840.0" font-size="11" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">notebooks 01–03,</text>
+<text x="52.0" y="854.0" font-size="11" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">sections 3–6</text>
+<text x="22.0" y="1010.0" font-size="22" font-weight="700" fill="#1240e0" text-anchor="start" font-family="inherit">6</text>
+<text x="52.0" y="1008.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">Simulate</text>
+<text x="52.0" y="1026.0" font-size="11" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">notebooks 01–03,</text>
+<text x="52.0" y="1040.0" font-size="11" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">section 7</text>
+<rect x="0" y="1140" width="1280" height="272" fill="#f4f6f9"/>
+<text x="22.0" y="1170.0" font-size="22" font-weight="700" fill="#1240e0" text-anchor="start" font-family="inherit">7</text>
+<text x="52.0" y="1168.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">Evaluate</text>
+<text x="52.0" y="1186.0" font-size="11" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">validation days</text>
+<text x="52.0" y="1200.0" font-size="11" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">notebooks 01–03,</text>
+<text x="52.0" y="1214.0" font-size="11" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">section 8</text>
+<text x="22.0" y="1452.0" font-size="22" font-weight="700" fill="#1240e0" text-anchor="start" font-family="inherit">8</text>
+<text x="52.0" y="1450.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">Compare and</text>
+<text x="52.0" y="1468.0" font-size="11" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">confirm</text>
+<text x="52.0" y="1482.0" font-size="11" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">notebooks 04, 05</text>
+<path d="M172,102 H490 L502,114 V212 H172 Z" fill="#e9efff" stroke="#1240e0" stroke-width="1.4"/>
+<path d="M490,102 V114 H502" fill="none" stroke="#1240e0" stroke-width="1.4"/>
+<text x="184.0" y="128.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">Databento XNAS.ITCH MBO</text>
+<text x="184.0" y="150.5" font-size="12" font-weight="400" fill="#14171c" text-anchor="start" font-family="inherit">Nasdaq TotalView-ITCH, market by order</text>
+<text x="184.0" y="167.0" font-size="12" font-weight="400" fill="#14171c" text-anchor="start" font-family="inherit">one .dbn.zst file per UTC day per symbol</text>
+<text x="184.0" y="183.5" font-size="12" font-weight="400" fill="#14171c" text-anchor="start" font-family="inherit">SPY, NVDA, KO: 30 sessions each,</text>
+<text x="184.0" y="200.0" font-size="12" font-weight="400" fill="#14171c" text-anchor="start" font-family="inherit">2026-10-16 to 2026-11-27</text>
+<path d="M522,102 H840 L852,114 V212 H522 Z" fill="#e9efff" stroke="#1240e0" stroke-width="1.4"/>
+<path d="M840,102 V114 H852" fill="none" stroke="#1240e0" stroke-width="1.4"/>
+<text x="534.0" y="128.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">Delivery metadata</text>
+<text x="534.0" y="150.5" font-size="12" font-weight="400" fill="#14171c" text-anchor="start" font-family="inherit">sessions.csv: session hours per day</text>
+<text x="534.0" y="167.0" font-size="12" font-weight="400" fill="#14171c" text-anchor="start" font-family="inherit">(11-27 is a half day, 13:00 close)</text>
+<text x="534.0" y="183.5" font-size="12" font-weight="400" fill="#14171c" text-anchor="start" font-family="inherit">checksums.csv: every file verified</text>
+<rect x="872" y="102" width="388" height="110" rx="6" fill="#ffffff" stroke="#1f2a37" stroke-width="1.4"/>
+<text x="884.0" y="128.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">Raw-file hygiene</text>
+<text x="884.0" y="150.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">non-trading (weekend) files deleted</text>
+<text x="884.0" y="167.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">for NVDA and KO; one folder per</text>
+<text x="884.0" y="183.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">symbol; raw files never modified</text>
+<rect x="172" y="246" width="1088" height="76" rx="6" fill="#ffffff" stroke="#1f2a37" stroke-width="1.4"/>
+<text x="184.0" y="272.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">Replay every message to rebuild the book (one pass per day feeds four taps)</text>
+<text x="184.0" y="294.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">ingest in file order (saf.data.ingest)  →  book: orders by ID, size per level, best quote from heaps (saf.data.book)  →  apply exchange groups at F_LAST (saf.data.replay)</text>
+<text x="184.0" y="311.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">a group counts only if the quote before it is valid (both sides, bid below ask) and it has no snapshot or reset; analysis window 09:45–15:45 New York</text>
+<path d="M337,212 L337,246" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M687,212 L687,246" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="172" y="346" width="257" height="124" rx="6" fill="#ffffff" stroke="#1f2a37" stroke-width="1.4"/>
+<text x="184.0" y="372.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">GridTap</text>
+<text x="184.0" y="394.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">quote at every 1-second grid time</text>
+<text x="184.0" y="411.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">label: direction of the next mid</text>
+<text x="184.0" y="427.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">move, its delay, censoring</text>
+<text x="184.0" y="444.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">best-quote flows, placement</text>
+<text x="184.0" y="460.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">distances (saf.data.day_grid)</text>
+<path d="M300.5,322 L300.5,346" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="449" y="346" width="257" height="124" rx="6" fill="#ffffff" stroke="#1f2a37" stroke-width="1.4"/>
+<text x="461.0" y="372.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">Poisson pipeline</text>
+<text x="461.0" y="394.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">6 all-level streams: add, execute,</text>
+<text x="461.0" y="411.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">cancel × side</text>
+<text x="461.0" y="427.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">per-second counts and valid</text>
+<text x="461.0" y="444.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">exposure, 15-min rates, Fano</text>
+<text x="461.0" y="460.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">(analyze_steps)</text>
+<path d="M577.5,322 L577.5,346" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="726" y="346" width="257" height="124" rx="6" fill="#ffffff" stroke="#1f2a37" stroke-width="1.4"/>
+<text x="738.0" y="372.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">QueueStateAccumulator</text>
+<text x="738.0" y="394.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">8 best-quote streams: join, improve,</text>
+<text x="738.0" y="411.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">execute, cancel × side</text>
+<text x="738.0" y="427.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">exposure and counts by 15-min bin</text>
+<text x="738.0" y="444.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">× spread × bid size × ask size</text>
+<text x="738.0" y="460.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">(saf.data.queue_state)</text>
+<path d="M854.5,322 L854.5,346" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="1003" y="346" width="257" height="124" rx="6" fill="#ffffff" stroke="#1f2a37" stroke-width="1.4"/>
+<text x="1015.0" y="372.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">EventLogger</text>
+<text x="1015.0" y="394.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">one row per event: time, group,</text>
+<text x="1015.0" y="411.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">stream codes, size, distance from</text>
+<text x="1015.0" y="427.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">the best, book state before the</text>
+<text x="1015.0" y="444.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">event; valid intervals</text>
+<text x="1015.0" y="460.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">(saf.data.event_log)</text>
+<path d="M1131.5,322 L1131.5,346" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="172" y="486" width="1088" height="40" rx="6" fill="#eaf7ef" stroke="#1d7a46" stroke-width="1.4"/>
+<text x="184.0" y="503.0" font-size="12" font-weight="400" fill="#14171c" text-anchor="start" font-family="inherit">Cross-checks gate every day: state exposure and logged valid intervals equal the pipeline&#x27;s exposure; logged event counts equal</text>
+<text x="184.0" y="519.0" font-size="12" font-weight="700" fill="#1d7a46" text-anchor="start" font-family="inherit">the pipeline&#x27;s counts; best-quote counts agree across taps.  All 90 symbol-days pass with 100% valid-quote coverage.</text>
+<path d="M300.5,470 L300.5,486" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M577.5,470 L577.5,486" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M854.5,470 L854.5,486" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M1131.5,470 L1131.5,486" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M172,558 H417 L429,570 V666 H172 Z" fill="#e9efff" stroke="#1240e0" stroke-width="1.4"/>
+<path d="M417,558 V570 H429" fill="none" stroke="#1240e0" stroke-width="1.4"/>
+<text x="184.0" y="584.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">grid.npz</text>
+<text x="184.0" y="606.5" font-size="12" font-weight="400" fill="#14171c" text-anchor="start" font-family="inherit">quote, valid, y_up, delay_s,</text>
+<text x="184.0" y="623.0" font-size="12" font-weight="400" fill="#14171c" text-anchor="start" font-family="inherit">censored per second</text>
+<text x="184.0" y="639.5" font-size="12" font-weight="400" fill="#14171c" text-anchor="start" font-family="inherit">placement.npz → placement-tail</text>
+<text x="184.0" y="656.0" font-size="12" font-weight="400" fill="#14171c" text-anchor="start" font-family="inherit">study (side analysis)</text>
+<path d="M300.5,526 L300.5,558" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M300.5,666 L300.5,792" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M449,558 H694 L706,570 V666 H449 Z" fill="#e9efff" stroke="#1240e0" stroke-width="1.4"/>
+<path d="M694,558 V570 H706" fill="none" stroke="#1240e0" stroke-width="1.4"/>
+<text x="461.0" y="584.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">seconds.npz</text>
+<text x="461.0" y="606.5" font-size="12" font-weight="400" fill="#14171c" text-anchor="start" font-family="inherit">per-second counts at all levels</text>
+<text x="461.0" y="623.0" font-size="12" font-weight="400" fill="#14171c" text-anchor="start" font-family="inherit">and at the best; exposure</text>
+<text x="461.0" y="639.5" font-size="12" font-weight="400" fill="#14171c" text-anchor="start" font-family="inherit">time_bins.json, summary.json</text>
+<path d="M577.5,526 L577.5,558" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M577.5,666 L577.5,792" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M726,558 H971 L983,570 V666 H726 Z" fill="#e9efff" stroke="#1240e0" stroke-width="1.4"/>
+<path d="M971,558 V570 H983" fill="none" stroke="#1240e0" stroke-width="1.4"/>
+<text x="738.0" y="584.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">queue_reactive.npz</text>
+<text x="738.0" y="606.5" font-size="12" font-weight="400" fill="#14171c" text-anchor="start" font-family="inherit">exposure_ns[bin, spread, bid, ask]</text>
+<text x="738.0" y="623.0" font-size="12" font-weight="400" fill="#14171c" text-anchor="start" font-family="inherit">counts[..., stream], size sums</text>
+<path d="M854.5,526 L854.5,558" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M854.5,666 L854.5,792" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M1003,558 H1248 L1260,570 V666 H1003 Z" fill="#e9efff" stroke="#1240e0" stroke-width="1.4"/>
+<path d="M1248,558 V570 H1260" fill="none" stroke="#1240e0" stroke-width="1.4"/>
+<text x="1015.0" y="584.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">events.parquet</text>
+<text x="1015.0" y="606.5" font-size="12" font-weight="400" fill="#14171c" text-anchor="start" font-family="inherit">events_meta.json</text>
+<text x="1015.0" y="623.0" font-size="12" font-weight="400" fill="#14171c" text-anchor="start" font-family="inherit">0.6M (KO) to 18M (SPY)</text>
+<text x="1015.0" y="639.5" font-size="12" font-weight="400" fill="#14171c" text-anchor="start" font-family="inherit">events per day</text>
+<path d="M1131.5,526 L1131.5,558" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M1131.5,666 L1131.5,792" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M479,666 V766 H399 V792" fill="none" stroke="#1f2a37" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+<text x="457.0" y="760.0" font-size="11" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">order-flow counts</text>
+<rect x="172.0" y="702" width="725.3" height="34" fill="#1240e0" stroke="#ffffff" stroke-width="2"/>
+<text x="182.0" y="724.0" font-size="12" font-weight="700" fill="#ffffff" text-anchor="start" font-family="inherit">Training: 20 days, 10-16 to 11-12 (every fitted quantity)</text>
+<rect x="897.3" y="702" width="181.3" height="34" fill="#7d98ff" stroke="#ffffff" stroke-width="2"/>
+<text x="907.3" y="724.0" font-size="12" font-weight="700" fill="#0b1a4d" text-anchor="start" font-family="inherit">Validation: 5 days</text>
+<rect x="1078.7" y="702" width="181.3" height="34" fill="#d3d8e0" stroke="#ffffff" stroke-width="2"/>
+<text x="1088.7" y="724.0" font-size="12" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">Test: 5 days, sealed</text>
+<text x="1072.7" y="752.0" font-size="11" font-weight="400" fill="#4d5562" text-anchor="end" font-family="inherit" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">11-13 to 11-19: choose decay set, score everything</text>
+<text x="1260.0" y="752.0" font-size="11" font-weight="400" fill="#4d5562" text-anchor="end" font-family="inherit" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">11-20 to 11-27: scored once, at the end</text>
+<rect x="172" y="792" width="257" height="168" rx="6" fill="#ffffff" stroke="#1f2a37" stroke-width="1.4"/>
+<text x="184.0" y="818.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">Logistic benchmark</text>
+<text x="184.0" y="840.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">imbalance (q_b − q_a)/(q_b + q_a)</text>
+<text x="184.0" y="857.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">+ spread group, depth, time of day</text>
+<text x="184.0" y="873.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">+ 1 s and 10 s order flow, OFI</text>
+<text x="184.0" y="890.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">L2 logistic on standardized</text>
+<text x="184.0" y="906.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">features; 3 nested models</text>
+<text x="184.0" y="923.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">→ P(up) directly</text>
+<rect x="449" y="792" width="257" height="168" rx="6" fill="#ffffff" stroke="#1f2a37" stroke-width="1.4"/>
+<text x="461.0" y="818.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">Poisson, time of day</text>
+<text x="461.0" y="840.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">rate per stream and 15-min bin:</text>
+<text x="461.0" y="857.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">λ = count / valid exposure</text>
+<text x="461.0" y="873.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">8 best-quote streams for the</text>
+<text x="461.0" y="890.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">simulator; 6 all-level streams</text>
+<text x="461.0" y="906.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">for dispersion checks</text>
+<rect x="726" y="792" width="257" height="168" rx="6" fill="#ffffff" stroke="#1f2a37" stroke-width="1.4"/>
+<text x="738.0" y="818.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">Queue-reactive × time of day</text>
+<text x="738.0" y="840.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">state: spread × bid × ask bucket</text>
+<text x="738.0" y="857.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">8 equal-exposure buckets per side</text>
+<text x="738.0" y="873.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">(147 states for SPY)</text>
+<text x="738.0" y="890.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">λ = count / time in state</text>
+<text x="738.0" y="906.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">under 60 s → spread-group rate</text>
+<text x="738.0" y="923.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">× time-of-day factor</text>
+<rect x="1003" y="792" width="257" height="168" rx="6" fill="#ffffff" stroke="#1f2a37" stroke-width="1.4"/>
+<text x="1015.0" y="818.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">Multivariate Hawkes</text>
+<text x="1015.0" y="840.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">8 dims, time-of-day baseline</text>
+<text x="1015.0" y="857.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">sum-of-exponential kernels,</text>
+<text x="1015.0" y="873.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">fixed decays 0.3 ms to 3 s</text>
+<text x="1015.0" y="890.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">EM + L-BFGS-B, exact compensator,</text>
+<text x="1015.0" y="906.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">500k sampled events per dim</text>
+<text x="1015.0" y="923.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">decay set chosen on validation</text>
+<text x="1015.0" y="939.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">(5 candidates; 9 scales won)</text>
+<rect x="449" y="992" width="534" height="126" rx="6" fill="#ffffff" stroke="#1f2a37" stroke-width="1.4"/>
+<text x="461.0" y="1018.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">Shared queue simulator (saf.simulation.next_move)</text>
+<text x="461.0" y="1040.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">start at point t: best sizes, spread, time-of-day bin from grid.npz; Hawkes adds</text>
+<text x="461.0" y="1057.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">the excitation of that day&#x27;s events before t</text>
+<text x="461.0" y="1073.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">join adds shares; execution or cancel removes a drawn fraction of the queue (from</text>
+<text x="461.0" y="1090.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">5 training days of events.parquet); improvement moves the mid; stop at first move</text>
+<text x="461.0" y="1106.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">1,000 paths per point and model, 10 s cap:  p = (n_up + ½ n_open + ½) / (N + 1)</text>
+<rect x="1003" y="992" width="257" height="126" rx="6" fill="#fff1e6" stroke="#d9480f" stroke-width="1.4"/>
+<text x="1015.0" y="1018.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">Result 1: arrival fit</text>
+<text x="1015.0" y="1040.5" font-size="12" font-weight="400" fill="#14171c" text-anchor="start" font-family="inherit">all three arrival models: held-out</text>
+<text x="1015.0" y="1057.0" font-size="12" font-weight="400" fill="#14171c" text-anchor="start" font-family="inherit">point-process log-likelihood on</text>
+<text x="1015.0" y="1073.5" font-size="12" font-weight="400" fill="#14171c" text-anchor="start" font-family="inherit">validation days vs. constant rate</text>
+<text x="1015.0" y="1090.0" font-size="12" font-weight="400" fill="#14171c" text-anchor="start" font-family="inherit">Hawkes 2.0 / 2.3 / 3.5 nats per event</text>
+<text x="1015.0" y="1106.5" font-size="12" font-weight="400" fill="#14171c" text-anchor="start" font-family="inherit">(SPY / NVDA / KO), 5/5 days</text>
+<path d="M577.5,960 L577.5,992" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M854.5,960 L854.5,992" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M1043,960 V976.0 H953 V992" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M1220,960 L1220,992" fill="none" stroke="#1f2a37" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+<text x="1214.0" y="980.0" font-size="11" font-weight="400" fill="#4d5562" text-anchor="end" font-family="inherit" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">scored</text>
+<rect x="172" y="1152" width="1088" height="62" rx="6" fill="#ffffff" stroke="#1f2a37" stroke-width="1.4"/>
+<text x="184.0" y="1178.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">Forecast points: 4,000 labelled seconds per validation day (20,000 per symbol, seed 7), the same for all six forecasts</text>
+<text x="184.0" y="1200.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">base rate, imbalance (the benchmark), + context + flow, and the simulated Poisson, queue-reactive and Hawkes forecasts; each is one P(up), never a matched path</text>
+<path d="M300.5,960 L300.5,1152" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="308.5" y="1060.0" font-size="11" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">P(up)</text>
+<path d="M716.0,1118 L716.0,1152" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="724.0" y="1139.0" font-size="11" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">P(up) by model</text>
+<rect x="172" y="1230" width="534.0" height="94" rx="6" fill="#ffffff" stroke="#1f2a37" stroke-width="1.4"/>
+<text x="184.0" y="1256.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">Scores</text>
+<text x="184.0" y="1278.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">log loss: primary, a strictly proper scoring rule</text>
+<text x="184.0" y="1295.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">Brier score, AUC, calibration by forecast decile</text>
+<text x="184.0" y="1311.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">by spread regime (1 / 2 / 3+ ticks) and by day</text>
+<rect x="726.0" y="1230" width="534.0" height="94" rx="6" fill="#ffffff" stroke="#1f2a37" stroke-width="1.4"/>
+<text x="738.0" y="1256.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">Inference (saf.evaluation.inference)</text>
+<text x="738.0" y="1278.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">paired Δ = log loss(benchmark) − log loss(model) per point</text>
+<text x="738.0" y="1295.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">day and 15-min block bootstrap intervals; HAC (Diebold–Mariano)</text>
+<text x="738.0" y="1311.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">t-test, Holm-adjusted; day-level t-test; exact sign test</text>
+<path d="M439.0,1214 L439.0,1230" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M993.0,1214 L993.0,1230" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="172" y="1340" width="1088" height="58" rx="6" fill="#fff1e6" stroke="#d9480f" stroke-width="1.4"/>
+<text x="184.0" y="1366.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">Result 2: no simulated forecast beats queue imbalance</text>
+<text x="184.0" y="1388.5" font-size="12" font-weight="400" fill="#14171c" text-anchor="start" font-family="inherit">Hawkes ties for NVDA and loses narrowly for SPY and KO (significant within days, not across days); calibration, not ranking, is the gap</text>
+<path d="M439.0,1324 L439.0,1340" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M993.0,1324 L993.0,1340" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="172" y="1434" width="534.0" height="106" rx="6" fill="#ffffff" stroke="#1f2a37" stroke-width="1.4"/>
+<text x="184.0" y="1460.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">Cross-asset layer (notebook 04)</text>
+<text x="184.0" y="1482.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">same pipeline, identical settings for SPY, NVDA, KO</text>
+<text x="184.0" y="1499.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">forecast gains vs. relative tick size and spread regime</text>
+<text x="184.0" y="1515.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">joint 24-dim Hawkes: cross-instrument excitation</text>
+<text x="184.0" y="1532.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">(SPY leads NVDA at 0.3 ms)</text>
+<rect x="726.0" y="1434" width="534.0" height="106" rx="6" fill="#ffffff" stroke="#1f2a37" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="738.0" y="1460.0" font-size="14" font-weight="700" fill="#14171c" text-anchor="start" font-family="inherit">Frozen test run (notebook 05, pending)</text>
+<text x="738.0" y="1482.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">section 10 of notebooks 01–03 writes notebooks/test_configs/</text>
+<text x="738.0" y="1499.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">&lt;sym&gt;.json and a hashed copy of the selected Hawkes model</text>
+<text x="738.0" y="1515.5" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">05_test_results.ipynb refits nothing new and scores the</text>
+<text x="738.0" y="1532.0" font-size="12" font-weight="400" fill="#252b33" text-anchor="start" font-family="inherit">5 test days once, with the same tests (18 comparisons, Holm)</text>
+<path d="M439.0,1398 L439.0,1434" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M993.0,1398 L993.0,1434" fill="none" stroke="#1f2a37" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="172" y="1560" width="22" height="14" rx="3" fill="#ffffff" stroke="#1f2a37" stroke-width="1.4"/>
+<text x="202.0" y="1572.0" font-size="12" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">process / model</text>
+<rect x="316.93625" y="1560" width="22" height="14" rx="3" fill="#e9efff" stroke="#1240e0" stroke-width="1.4"/>
+<text x="346.9" y="1572.0" font-size="12" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">data on disk</text>
+<rect x="441.99749999999995" y="1560" width="22" height="14" rx="3" fill="#fff1e6" stroke="#d9480f" stroke-width="1.4"/>
+<text x="472.0" y="1572.0" font-size="12" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">result</text>
+<rect x="526.568125" y="1560" width="22" height="14" rx="3" fill="#eaf7ef" stroke="#1d7a46" stroke-width="1.4"/>
+<text x="556.6" y="1572.0" font-size="12" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">check that must pass</text>
+<path d="M705.9875,1567 H739.9875" stroke="#1f2a37" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="748.0" y="1572.0" font-size="12" font-weight="400" fill="#4d5562" text-anchor="start" font-family="inherit">secondary input or pending</text>
+</svg>
