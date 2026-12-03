@@ -1,8 +1,8 @@
 {
   "symbol": "NVDA",
-  "frozen_at": "2026-12-02T10:35:19-05:00",
-  "git_commit": "d74725a07320015e8eea4ad91d49b5d85bab6218",
-  "src_uncommitted_changes": false,
+  "frozen_at": "2026-12-03T14:42:30-05:00",
+  "git_commit": "50a38541fbd20906ede7590583c1deda1695cef0",
+  "src_uncommitted_changes": true,
   "manifest": "configs/spy_30d.csv",
   "processed_dir": "data/processed/nvda_30d",
   "days": {
@@ -142,32 +142,37 @@
     "paired_gain_vs_imbalance": {
       "base_rate": {
         "gain": -0.010148081801725805,
-        "day_ci_low": -0.012464793016109659,
-        "day_ci_high": -0.007918590567892488,
+        "ci_low": -0.01240950535870085,
+        "ci_high": -0.007772111944317306,
+        "hac_p": 6.955119585642978e-18,
         "days_positive": "0/5"
       },
       "imbalance_context_flow": {
         "gain": 0.0010030809190063952,
-        "day_ci_low": 0.0007280537143808033,
-        "day_ci_high": 0.001335705543620885,
+        "ci_low": 0.00047629449712502034,
+        "ci_high": 0.0015433534923801249,
+        "hac_p": 0.0007226678324803407,
         "days_positive": "5/5"
       },
       "poisson_tod": {
         "gain": -0.006432338690067556,
-        "day_ci_low": -0.008970096503178931,
-        "day_ci_high": -0.0038945808769561972,
+        "ci_low": -0.008630828774251881,
+        "ci_high": -0.004377409501262951,
+        "hac_p": 2.636261456846127e-08,
         "days_positive": "0/5"
       },
       "qr_tod": {
         "gain": -0.015191095150469295,
-        "day_ci_low": -0.019232628706560458,
-        "day_ci_high": -0.010844345051337325,
+        "ci_low": -0.018222665910248483,
+        "ci_high": -0.012216883520943604,
+        "hac_p": 3.0298960028565942e-21,
         "days_positive": "0/5"
       },
       "hawkes": {
         "gain": 0.0008765991469975893,
-        "day_ci_low": -0.0006863500232433138,
-        "day_ci_high": 0.0023592375643454433,
+        "ci_low": -0.0008679045884812567,
+        "ci_high": 0.0026866818179639273,
+        "hac_p": 0.3450592647796865,
         "days_positive": "3/5"
       }
     }

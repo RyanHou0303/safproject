@@ -1,8 +1,8 @@
 {
   "symbol": "KO",
-  "frozen_at": "2026-12-02T10:35:25-05:00",
-  "git_commit": "d74725a07320015e8eea4ad91d49b5d85bab6218",
-  "src_uncommitted_changes": false,
+  "frozen_at": "2026-12-03T14:42:34-05:00",
+  "git_commit": "50a38541fbd20906ede7590583c1deda1695cef0",
+  "src_uncommitted_changes": true,
   "manifest": "configs/spy_30d.csv",
   "processed_dir": "data/processed/ko_30d",
   "days": {
@@ -142,32 +142,37 @@
     "paired_gain_vs_imbalance": {
       "base_rate": {
         "gain": -0.01924625381549295,
-        "day_ci_low": -0.02391839085797843,
-        "day_ci_high": -0.015946616994267887,
+        "ci_low": -0.022540738821009775,
+        "ci_high": -0.015904299562558146,
+        "hac_p": 1.067910100780964e-31,
         "days_positive": "0/5"
       },
       "imbalance_context_flow": {
         "gain": 0.0023559943207366366,
-        "day_ci_low": 5.3688941565728974e-05,
-        "day_ci_high": 0.004674154839343531,
+        "ci_low": 0.0008172225949075188,
+        "ci_high": 0.003940780126383475,
+        "hac_p": 0.0065950892992825355,
         "days_positive": "3/5"
       },
       "poisson_tod": {
         "gain": -0.013070722251730732,
-        "day_ci_low": -0.018418876766786448,
-        "day_ci_high": -0.0077225677366749845,
+        "ci_low": -0.01731060214208265,
+        "ci_high": -0.00892641127775255,
+        "hac_p": 1.3732854010171785e-07,
         "days_positive": "0/5"
       },
       "qr_tod": {
         "gain": -0.023356094955467498,
-        "day_ci_low": -0.03226433277163923,
-        "day_ci_high": -0.01577281599286216,
+        "ci_low": -0.02926470264559462,
+        "ci_high": -0.017717841862815175,
+        "hac_p": 1.2720876353931301e-12,
         "days_positive": "0/5"
       },
       "hawkes": {
         "gain": -0.004006349985597326,
-        "day_ci_low": -0.006971355753549406,
-        "day_ci_high": -0.0008781356721083597,
+        "ci_low": -0.007031456067744915,
+        "ci_high": -0.0009738686383665506,
+        "hac_p": 0.014326920481661946,
         "days_positive": "1/5"
       }
     }

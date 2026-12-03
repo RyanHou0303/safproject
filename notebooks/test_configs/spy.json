@@ -1,8 +1,8 @@
 {
   "symbol": "SPY",
-  "frozen_at": "2026-12-02T10:35:13-05:00",
-  "git_commit": "d74725a07320015e8eea4ad91d49b5d85bab6218",
-  "src_uncommitted_changes": false,
+  "frozen_at": "2026-12-03T14:42:23-05:00",
+  "git_commit": "50a38541fbd20906ede7590583c1deda1695cef0",
+  "src_uncommitted_changes": true,
   "manifest": "configs/spy_30d.csv",
   "processed_dir": "data/processed/spy_30d",
   "days": {
@@ -142,32 +142,37 @@
     "paired_gain_vs_imbalance": {
       "base_rate": {
         "gain": -0.010810034608476474,
-        "day_ci_low": -0.014642611213500339,
-        "day_ci_high": -0.006977458003452592,
+        "ci_low": -0.01327981165702157,
+        "ci_high": -0.00849140763891802,
+        "hac_p": 3.0579842825366846e-18,
         "days_positive": "0/5"
       },
       "imbalance_context_flow": {
         "gain": 0.00024912675356413325,
-        "day_ci_low": -0.0003773574258138845,
-        "day_ci_high": 0.001032323097094797,
+        "ci_low": -0.0003721383395715188,
+        "ci_high": 0.0008452653965968795,
+        "hac_p": 0.493425106862291,
         "days_positive": "3/5"
       },
       "poisson_tod": {
         "gain": -0.006125457870853335,
-        "day_ci_low": -0.008498828153524002,
-        "day_ci_high": -0.0037520875881826756,
+        "ci_low": -0.007851712841645195,
+        "ci_high": -0.004282272950779054,
+        "hac_p": 3.793556010941324e-11,
         "days_positive": "0/5"
       },
       "qr_tod": {
         "gain": -0.045007658680703284,
-        "day_ci_low": -0.05105659943967125,
-        "day_ci_high": -0.03860478635188673,
+        "ci_low": -0.0494271673014972,
+        "ci_high": -0.04020140092605378,
+        "hac_p": 7.015385593842472e-83,
         "days_positive": "0/5"
       },
       "hawkes": {
         "gain": -0.0023593403777485574,
-        "day_ci_low": -0.004135428320808662,
-        "day_ci_high": -0.0007381519415920191,
+        "ci_low": -0.003847396955285561,
+        "ci_high": -0.0007364317554067662,
+        "hac_p": 0.003338783236904864,
         "days_positive": "0/5"
       }
     }

@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from saf.evaluation.inference import compare_to_benchmark, daily_gain_test, hac_se, holm, paired_test, _block_index
+from saf.evaluation.inference import _block_index, compare_to_benchmark, hac_se, holm, paired_gain
 
 
 def _panel(n_days=5, per_day=4000, shift=0.0, seed=0):
@@ -27,15 +27,15 @@ def test_hac_lag0_is_block_clustered_se():
 
 def test_null_is_not_rejected_and_shift_is():
     day, k, d = _panel(shift=0.0, seed=1)
-    null = paired_test(d, day, k // 900, seed=1)
-    assert null["hac_p"] > 0.01 and null["block_ci_low"] < 0 < null["block_ci_high"]
+    null = paired_gain(d, day, k // 900, seed=1)
+    assert null["hac_p"] > 0.01 and null["ci_low"] < 0 < null["ci_high"]
     day, k, d = _panel(shift=0.1, seed=2)
-    alt = paired_test(d, day, k // 900, seed=2)
-    assert alt["hac_p"] < 1e-6 and alt["block_ci_low"] > 0 and alt["days_positive"] == "5/5"
-    assert alt["sign_p"] == pytest.approx(0.0625)
+    alt = paired_gain(d, day, k // 900, seed=2)
+    assert alt["hac_p"] < 1e-6 and alt["ci_low"] > 0 and alt["days_positive"] == "5/5"
+    assert set(alt) == {"gain", "ci_low", "ci_high", "hac_t", "hac_p", "days_positive", "n_points", "n_blocks"}
 
 
-def test_compare_to_benchmark_and_daily_test():
+def test_compare_to_benchmark_signs():
     day, k, _ = _panel(per_day=2000, seed=3)
     rng = np.random.default_rng(3)
     y = rng.integers(0, 2, len(day))
@@ -45,6 +45,4 @@ def test_compare_to_benchmark_and_daily_test():
     out = compare_to_benchmark(df, ["bench", "good", "bad"], "bench", n_boot=200)
     assert list(out.index) == ["good", "bad"]
     assert out.loc["good", "gain"] > 0 > out.loc["bad", "gain"]
-    assert (out.hac_p_holm >= out.hac_p).all()
-    t = daily_gain_test([1.0, 2.0, 1.5, 1.2, 0.8])
-    assert t["days_positive"] == "5/5" and t["day_p"] < 0.01
+    assert out.loc["good", "ci_low"] > 0 and out.loc["bad", "ci_high"] < 0

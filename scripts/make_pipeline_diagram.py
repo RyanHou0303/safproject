@@ -216,14 +216,14 @@ y2 = ye + 78
 HW = (X1 - X0 - GAP) / 2
 box(X0, y2, HW, 94, "Scores", ["log loss: primary, a strictly proper scoring rule", "Brier score, AUC, calibration by forecast decile",
                                "by spread regime (1 / 2 / 3+ ticks) and by day"])
-box(X0 + HW + GAP, y2, HW, 94, "Inference (saf.evaluation.inference)", ["paired Δ = log loss(benchmark) − log loss(model) per point",
-                                                                       "day and 15-min block bootstrap intervals; HAC (Diebold–Mariano)",
-                                                                       "t-test, Holm-adjusted; day-level t-test; exact sign test"])
+box(X0 + HW + GAP, y2, HW, 94, "Inference (saf.evaluation.inference)", ["primary test: Hawkes vs. imbalance, HAC (Diebold–Mariano)",
+                                                                       "t-test on 15-min blocks, Holm across the 3 symbols",
+                                                                       "everything else: paired gain, block-bootstrap interval, days won"])
 arrow(X0 + HW / 2, ye + 62, X0 + HW / 2, y2)
 arrow(X0 + HW + GAP + HW / 2, ye + 62, X0 + HW + GAP + HW / 2, y2)
 y3 = y2 + 110
 box(X0, y3, X1 - X0, 58, "Result 2: no simulated forecast beats queue imbalance", [
-    "Hawkes ties for NVDA and loses narrowly for SPY and KO (significant within days, not across days); calibration, not ranking, is the gap"], "output")
+    "primary test: Hawkes ties for NVDA (p = 0.35) and is worse for SPY and KO (Holm p = 0.010, 0.029); calibration, not ranking, is the gap"], "output")
 arrow(X0 + HW / 2, y2 + 94, X0 + HW / 2, y3)
 arrow(X0 + HW + GAP + HW / 2, y2 + 94, X0 + HW + GAP + HW / 2, y3)
 
@@ -236,7 +236,7 @@ box(X0, yc, HW, 106, "Cross-asset layer (notebook 04)", ["same pipeline, identic
 box(X0 + HW + GAP, yc, HW, 106, "Frozen test run (notebook 05, pending)", ["section 10 of notebooks 01–03 writes notebooks/test_configs/",
                                                                            "<sym>.json and a hashed copy of the selected Hawkes model",
                                                                            "05_test_results.ipynb refits nothing new and scores the",
-                                                                           "5 test days once, with the same tests (18 comparisons, Holm)"], dashed=True)
+                                                                           "5 test days once, with the same pre-specified primary test"], dashed=True)
 arrow(X0 + HW / 2, y3 + 58, X0 + HW / 2, yc)
 arrow(X0 + HW + GAP + HW / 2, y3 + 58, X0 + HW + GAP + HW / 2, yc)
 
